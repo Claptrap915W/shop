@@ -1,0 +1,31 @@
+# WORKED 骨架。對應 shop checklist P8 的錯誤菜單：
+# - DB_HOST 一定要寫成服務名 "db"，不能是 localhost（容器裡的 localhost 是自己）
+# - .env 不可以 COPY 進 image；這裡用 env_file 在執行期注入
+#
+# 注意：目前 config/settings.py 仍然固定用 SQLite，這份 docker-compose 裡的
+# Postgres 服務目前還沒被接上——把 settings.py 改成讀環境變量連到這個 Postgres，
+# 是 EXERCISES.md 裡的 P8 練習，不是現在就接好。
+services:
+  web:
+    build: .
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: library_demo
+      POSTGRES_USER: library_demo
+      POSTGRES_PASSWORD: library_demo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

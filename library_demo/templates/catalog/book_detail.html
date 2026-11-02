@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<h1>{{ book.title }}</h1>
+<p>作者：{{ book.author }}</p>
+<p>分類：{{ book.genre.name }}</p>
+<h2>副本</h2>
+<ul>
+  {% for copy in copies %}
+    <li>
+      {{ copy.barcode }}（{{ copy.condition }}）
+      {% if copy.is_available %}
+        <a href="{% url 'loans:checkout' copy.id %}">借閱</a>
+      {% else %}
+        已借出
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

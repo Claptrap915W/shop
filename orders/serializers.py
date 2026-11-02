@@ -93,3 +93,26 @@ class OrderDetailSerializer(serializers.ModelSerializer):
         model = Order
         fields = ["order_no", "total", "status", "status_display", "full_name", "email", "phone", "address", "created_at","items", "payment"]
         read_only_fields = fields
+
+class StaffOrderListSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Order
+        fields = ['order_no', 'email', 'phone', 'full_name', 'total', 'status', 'fulfillment_status', 'created_at']
+        read_only_fields = fields
+
+class StaffOrderDetailSerializer(serializers.ModelSerializer):
+    items = OrderItemSerializer(many=True, read_only=True)
+    payment = PaymentSerializer(read_only=True)
+    status_display = serializers.CharField(source='get_status_display', read_only=True)
+
+    class Meta:
+        model = Order
+        fields = ["order_no", "total", "status", "status_display", "full_name", "email", "phone", "address", "created_at","items", "payment", 'subtotal', 'shipping_fee', 'tax', 'discount_amount', 'fulfillment_status', 'internal_notes']
+        read_only_fields = fields
+
+class StaffOrderPatchSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Order
+        fields = ['fulfillment_status', 'internal_notes']

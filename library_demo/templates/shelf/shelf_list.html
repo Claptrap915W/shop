@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}我的書架{% endblock %}
+{% block content %}
+<h1>我的書架</h1>
+<ul>
+  {% for copy in copies %}
+    <li>{{ copy.book.title }}（{{ copy.barcode }}）</li>
+  {% empty %}
+    <li>書架是空的</li>
+  {% endfor %}
+</ul>
+{% endblock %}

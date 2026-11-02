@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}借閱失敗{% endblock %}
+{% block content %}
+<h1>借閱失敗</h1>
+<p>這個副本可能已經被別人借走了，請重新選擇。</p>
+<a href="{% url 'catalog:list' %}">回書籍列表</a>
+{% endblock %}

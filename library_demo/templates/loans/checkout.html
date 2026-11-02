@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}借閱 {{ copy.book.title }}{% endblock %}
+{% block content %}
+<h1>借閱：{{ copy.book.title }}（{{ copy.barcode }}）</h1>
+<form method="post">
+  {% csrf_token %}
+  <label>會員證件號碼 {{ form.member_id_number }}</label>
+  {% if form.member_id_number.errors %}<p>{{ form.member_id_number.errors }}</p>{% endif %}
+  <label>備註 {{ form.note }}</label>
+  <button type="submit">確認借閱</button>
+</form>
+{% endblock %}

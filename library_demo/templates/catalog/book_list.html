@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}書籍列表{% endblock %}
+{% block content %}
+<h1>書籍列表</h1>
+<form method="get">
+  <input type="text" name="q" value="{{ q }}" placeholder="搜尋書名">
+  <select name="genre">
+    <option value="">全部分類</option>
+    {% for genre in genres %}
+      <option value="{{ genre.slug }}" {% if genre.slug == genre_slug %}selected{% endif %}>{{ genre.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">搜尋</button>
+</form>
+<ul>
+  {% for book in books %}
+    <li><a href="{% url 'catalog:detail' book.slug %}">{{ book.title }} — {{ book.author }}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

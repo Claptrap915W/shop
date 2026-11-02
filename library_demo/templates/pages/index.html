@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}首頁{% endblock %}
+{% block content %}
+<h1>本週精選</h1>
+<ul>
+  {% for book in picks %}
+    <li><a href="{% url 'catalog:detail' book.slug %}">{{ book.title }} — {{ book.author }}</a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

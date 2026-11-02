@@ -40,7 +40,7 @@ class ProductListSerializer(serializers.ModelSerializer):
 class ColorBriefSerializer(serializers.ModelSerializer):
     class Meta:
         model = Color
-        fields = ('id', 'name', 'slug')
+        fields = ('id', 'name', 'slug', 'hex_code')
 
 class ProductImageSerializer(serializers.ModelSerializer):
     color = ColorBriefSerializer(read_only=True)
@@ -111,3 +111,44 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         cache[product.pk] = result
         self._variants_cache = cache
         return result
+
+class StaffProductListSerializer(serializers.ModelSerializer):
+    category = CategoryBriefSerializer(read_only=True)
+
+    class Meta:
+        model = Product
+        fields = ('id', 'name', 'slug', 'base_price', 'image', 'category', 'is_active')
+        read_only_fields = fields
+
+class StaffProductPatchSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = ('is_active',)
+
+class StaffVariantListSerializer(serializers.ModelSerializer):
+    color = ColorBriefSerializer(read_only=True)
+    product = serializers.PrimaryKeyRelatedField(read_only=True)
+    in_stock = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductVariant
+        fields = ('id', 'sku', 'color', 'size', 'price', 'stock', 'in_stock', 'product')
+        read_only_fields = fields
+
+    def get_in_stock(self, obj):
+        return obj.stock > 0
+
+class StaffVariantPatchSerializer(serializers.ModelSerializer):
+    def validate_stock(self, value):
+        if value < 0:
+            raise serializers.ValidationError('stock must be >= 0')
+        return value
+
+    def validate_price(self, value):
+        if value < 0:
+            raise serializers.ValidationError('price must be >= 0')
+        return value
+
+    class Meta:
+        model = ProductVariant
+        fields = ['stock', 'price']
