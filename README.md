@@ -1,50 +1,57 @@
-# NOVA shop
+# NOVA Shop
 
-Django 5.2 + DRF API (`:8000`) and a Vite React storefront (`:5173`).
+Django 5.2 + DRF + PostgreSQL 後端 API（`:8000`）與 Vite React 對照前端（`:5173`）；Next.js 遷移進行中，進度請見 `docs/NEXTJS_ROADMAP.md`。
 
-## Branches
+## 目錄地圖
 
-- `main`: shop application, without the practice routes or learning projects.
-- `learning`: shop application plus `library_demo/`, `trytry.py`, the React `/practice`
-  page, and the `/api/v1/practice/product/` and `/api/v1/practice/echo/` endpoints.
+- `config/`：Django 設定、主路由與 API 路由（`api_urls.py`、`staff_urls.py`）
+- `products/`：商品、分類樹與規格（Variant）API 及 Staff 商品端點
+- `accounts/`：認證（登入／註冊／登出／CSRF）、個人資料與收藏 API
+- `users/`：`UserProfile` 模型（會員積分、收藏關聯）
+- `carts/`：Session 購物車核心與 API
+- `orders/`：結帳、歷史訂單與 Staff 訂單管理 API
+- `pages/`、`templates/`：既有 Django 頁面與舊版模板（展示請以 `frontend/` 為主）
+- `frontend/`：現有 Vite + React 19 對照前端
+- `docs/`：`NEXTJS_ROADMAP.md`（Next.js 遷移總進度）、`NEXTJS_REFERENCE.md`（詳細參考手冊）
 
-Use `git switch learning` for exercises and `git switch main` for the shop.
-Commit your current work before switching branches. Local environment files are
-not versioned; the storefront's `frontend/.env` should contain
-`VITE_API_URL=http://127.0.0.1:8000/api/v1`.
+## 環境需求與本機啟動
 
-## Interview demo (use this)
-
-Show the **React storefront only**. Do not open Django template pages (`/`, `/products/`, `/carts/`, `/orders/checkout/`). Those templates are a leftover theme and are out of date with the API.
+- **環境需求**：Python 3.13（`.python-version` 為 `3.13.5`）、Node.js（搭配 npm）、PostgreSQL
+- **環境變數**：
+  - 根目錄 `.env` 需設定 `SECRET_KEY`、`DB_NAME`、`DB_USER`、`DB_PASSWORD`、`DB_HOST`、`DB_PORT`
+  - 前端 `frontend/.env` 由 `frontend/.env.example` 複製（`VITE_API_URL=http://127.0.0.1:8000/api/v1`）
 
 ```bash
-# terminal 1 — API
+# 終端機 1 — Django API (:8000)
+source .venv/bin/activate
+pip install -r requirements.txt   # 首次安裝
 python manage.py runserver 127.0.0.1:8000
 
-# terminal 2 — storefront
+# 終端機 2 — Vite React 前端 (:5173；若埠號被佔用會自動改為 :5174)
 cd frontend
-cp .env.example .env   # first time only
-npm install
-npm run dev
+cp .env.example .env              # 首次執行
+npm install && npm run dev
 ```
 
-Open **http://127.0.0.1:5173**. If that port is already taken, Vite may be on **5174** — use the URL `npm run dev` prints. `config/settings.py` trusts both origins.
+- 開啟 `http://127.0.0.1:5173` 瀏覽商城（`config/settings.py` 信任 `:5173` 與 `:5174`）
+- 驗證指令：後端 `python manage.py test`；前端 `cd frontend && npm run lint && npm run build`
 
-Walkthrough:
+## API 關鍵備忘
 
-1. Register (or log in). The navbar should show **Orders** and **Logout**.
-2. Shop → pick a colour and size → **Add to cart**. The cart badge should change.
-3. `/cart` — change quantity or remove a line.
-4. `/checkout` — fill shipping + card. Do **not** use a card whose last four digits are `0002` (that path is a simulated decline and creates no order).
-5. After pay, you should see `order_no`, snapshot line items, and the card last four.
-6. `/orders` lists **your** orders only.
+- **前綴**：`/api/v1/`
+- **認證**：Session + CSRF Cookie；先呼叫 `GET /api/v1/csrf/` 取得 Cookie
+  - `POST /api/v1/auth/login/`、`POST /api/v1/auth/logout/`
+  - `POST /api/v1/auth/register/`（欄位：`username`、`email`、`password1`、`password2`）
+  - 個人資料端點為 `GET /api/v1/profile/`（非 `/me/`）
+- **主要端點**：
+  - 商品：`GET /api/v1/categories/`、`GET /api/v1/products/`（支援 `q`、`category`、`min`、`max`）、`GET /api/v1/products/<slug>/`
+  - 收藏：`GET /api/v1/favourites/`、`POST /api/v1/favourites/<product_id>/`
+  - 購物車：`GET/POST /api/v1/cart/`（同 `/api/v1/cart/items/`）、`PATCH/DELETE /api/v1/cart/items/<variant_id>/`
+  - 訂單：`GET/POST /api/v1/orders/`、`GET /api/v1/orders/<order_no>/`
+  - Staff：`/api/v1/staff/`（`ping/`、`orders/`、`products/`、`variants/`）
+- **分頁**：DRF `PageNumberPagination`，預設 `PAGE_SIZE = 6`（`products/` 與 `orders/` 回傳 `{ count, next, previous, results }`）
+- **模擬測試卡**：結帳卡號末四碼為 `0002` 會觸發模擬拒付（`400 card_declined`，不建立訂單）；其餘有效格式皆模擬付款成功
 
-If you open `/checkout` while logged out, you are sent to `/login?next=/checkout`.
+## Next.js 遷移
 
-Staff order tools stay at `/staff/orders` and are not in the customer nav.
-
-## API notes
-
-- Prefix: `/api/v1/`
-- Auth: session + CSRF cookie. Profile is `GET /api/v1/profile/` (not `/me/`).
-- Register: `POST /api/v1/auth/register/` with `username`, `email`, `password1`, `password2`.
+- 目前仍保留 `frontend/` 作為對照版；遷移階段總表與完成度勾選請見 `docs/NEXTJS_ROADMAP.md`，各階段技術細項見 `docs/NEXTJS_REFERENCE.md`。
