@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { ButtonLink } from '@/components/ui/Button';
 
 export const metadata: Metadata = {
   title: '關於我們',
@@ -67,12 +67,7 @@ export default function AboutPage() {
             前往商品目錄，依分類、關鍵字與預算快速找到合適款式。
           </p>
         </div>
-        <Link
-          href="/products"
-          className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
-        >
-          瀏覽全部商品
-        </Link>
+        <ButtonLink href="/products">瀏覽全部商品</ButtonLink>
       </div>
     </main>
   );

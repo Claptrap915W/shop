@@ -1,8 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import ProductGallery, { type GalleryImage } from '@/components/ProductGallery';
+import { Button } from '@/components/ui/Button';
 import { formatPrice, toProxyMediaPath } from '@/lib/api';
 import type {
   ProductColor,
@@ -12,12 +13,6 @@ import type {
 
 interface ProductVariantSelectorProps {
   product: ProductDetail;
-}
-
-interface GalleryImage {
-  id: string;
-  src: string;
-  alt: string;
 }
 
 const SIZE_ORDER: readonly string[] = [
@@ -122,7 +117,6 @@ export default function ProductVariantSelector({
     initialColorId,
   );
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
   const [cartNotice, setCartNotice] = useState<string | null>(null);
 
   const selectedColor =
@@ -144,9 +138,6 @@ export default function ProductVariantSelector({
       : null;
 
   const galleryImages = buildGalleryImages(product, selectedColorId);
-  const safeImageIndex =
-    activeImageIndex < galleryImages.length ? activeImageIndex : 0;
-  const currentImage = galleryImages[safeImageIndex] ?? null;
 
   const hasVariants = product.variants.length > 0;
   const allOutOfStock =
@@ -161,7 +152,6 @@ export default function ProductVariantSelector({
   function handleSelectColor(colorId: number) {
     setSelectedColorId(colorId);
     setSelectedSize(null);
-    setActiveImageIndex(0);
     setCartNotice(null);
   }
 
@@ -173,57 +163,10 @@ export default function ProductVariantSelector({
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
       {/* 左側：商品圖片與縮圖切換 */}
-      <div className="space-y-4">
-        <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-muted">
-          {currentImage ? (
-            <Image
-              src={currentImage.src}
-              alt={currentImage.alt}
-              fill
-              preload
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center text-sm text-muted-foreground/70">
-              暫無圖片
-            </div>
-          )}
-        </div>
-
-        {galleryImages.length > 1 && (
-          <div
-            aria-label="商品圖片縮圖"
-            className="grid grid-cols-4 gap-3 sm:grid-cols-5"
-          >
-            {galleryImages.map((img, index) => {
-              const isSelected = index === safeImageIndex;
-              return (
-                <button
-                  key={img.id}
-                  type="button"
-                  onClick={() => setActiveImageIndex(index)}
-                  aria-label={`檢視第 ${index + 1} 張商品圖片`}
-                  aria-pressed={isSelected}
-                  className={`relative aspect-square overflow-hidden rounded-xl border bg-muted transition-colors ${
-                    isSelected
-                      ? 'border-primary'
-                      : 'border-border hover:border-input'
-                  }`}
-                >
-                  <Image
-                    src={img.src}
-                    alt={img.alt}
-                    fill
-                    sizes="120px"
-                    className="object-cover"
-                  />
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      <ProductGallery
+        key={selectedColorId ?? 'default'}
+        images={galleryImages}
+      />
 
       {/* 右側：商品資訊、規格選擇器與加入購物車 */}
       <div className="flex flex-col space-y-6">
@@ -360,18 +303,15 @@ export default function ProductVariantSelector({
 
         {/* 加入購物車按鈕（Phase 4 預留） */}
         <div className="space-y-3">
-          <button
+          <Button
             type="button"
+            size="lg"
             disabled={!canAddToCart}
             onClick={() => setCartNotice('購物車功能將於 Phase 4 開放')}
-            className={
-              canAddToCart
-                ? 'w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85'
-                : 'w-full cursor-not-allowed rounded-full border border-border bg-muted/50 px-6 py-3 text-sm font-semibold text-muted-foreground/70'
-            }
+            className="w-full"
           >
             {allOutOfStock ? '商品已售完' : '加入購物車'}
-          </button>
+          </Button>
 
           {cartNotice && (
             <p

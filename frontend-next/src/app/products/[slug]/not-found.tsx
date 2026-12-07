@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ButtonLink } from '@/components/ui/Button';
 
 export default function ProductNotFound() {
   return (
@@ -15,18 +15,12 @@ export default function ProductNotFound() {
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/products"
-            className="rounded-full bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
-          >
+          <ButtonLink href="/products" className="px-6">
             返回全部商品
-          </Link>
-          <Link
-            href="/"
-            className="rounded-full border border-input bg-surface px-6 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-          >
+          </ButtonLink>
+          <ButtonLink href="/" variant="secondary" className="px-6">
             回到首頁
-          </Link>
+          </ButtonLink>
         </div>
       </div>
     </main>

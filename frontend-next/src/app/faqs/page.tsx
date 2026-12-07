@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { ButtonLink } from '@/components/ui/Button';
 
 export const metadata: Metadata = {
   title: '常見問題',
@@ -72,12 +72,9 @@ export default function FaqsPage() {
         <p className="text-sm text-muted-foreground">
           想了解詳細運費、配送時效與退換貨流程？
         </p>
-        <Link
-          href="/shipping"
-          className="rounded-full border border-input bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-        >
+        <ButtonLink href="/shipping" variant="secondary" className="px-4 py-2">
           查看運送與退換貨說明
-        </Link>
+        </ButtonLink>
       </div>
     </main>
   );

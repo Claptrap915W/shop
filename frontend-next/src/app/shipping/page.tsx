@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { ButtonLink } from '@/components/ui/Button';
 
 export const metadata: Metadata = {
   title: '運送與退換貨說明',
@@ -99,18 +99,10 @@ export default function ShippingPage() {
       </section>
 
       <div className="mt-10 flex flex-wrap items-center gap-3">
-        <Link
-          href="/products"
-          className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
-        >
-          開始逛逛商品
-        </Link>
-        <Link
-          href="/faqs"
-          className="rounded-full border border-input px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
-        >
+        <ButtonLink href="/products">開始逛逛商品</ButtonLink>
+        <ButtonLink href="/faqs" variant="secondary">
           回到常見問題
-        </Link>
+        </ButtonLink>
       </div>
     </main>
   );

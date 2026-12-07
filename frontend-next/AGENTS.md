@@ -20,5 +20,5 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - **色票與字體**：一律先定義於 `src/app/globals.css` 的 `@theme` 再使用，禁止在頁面散落寫死零散色碼。
 - **既有共用元件優先復用**（勿重複造輪子）：
   - 版面級：`src/components/Navbar.tsx`、`src/components/Footer.tsx`
-  - 共用 UI：`src/components/ui/ProductCard.tsx`、`src/components/ui/Pagination.tsx`
+  - 共用 UI：`src/components/ui/Button.tsx`、`src/components/ui/ProductCard.tsx`、`src/components/ui/Pagination.tsx`
 - **新增元件規範**：後續新增按鈕／表單／空狀態／Toast 共用元件一律集中於 `src/components/ui/` 並同步更新此清單。

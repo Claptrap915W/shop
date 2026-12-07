@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState, type SubmitEvent } from 'react';
+import { Button } from '@/components/ui/Button';
 
 interface NavItem {
   label: string;
@@ -74,12 +75,9 @@ export default function Navbar() {
             aria-label="搜尋商品"
             className="w-48 rounded-full border border-input bg-muted/50 px-3.5 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
           />
-          <button
-            type="submit"
-            className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/85"
-          >
+          <Button type="submit" size="sm">
             搜尋
-          </button>
+          </Button>
         </form>
 
         <button
@@ -104,12 +102,9 @@ export default function Navbar() {
               aria-label="手機版搜尋商品"
               className="flex-1 rounded-full border border-input bg-muted/50 px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
             />
-            <button
-              type="submit"
-              className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground"
-            >
+            <Button type="submit" size="sm" className="px-4 py-2">
               搜尋
-            </button>
+            </Button>
           </form>
 
           <nav aria-label="手機導覽列" className="flex flex-col gap-1">

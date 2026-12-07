@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type SubmitEvent } from 'react';
+import { Button } from '@/components/ui/Button';
 import { toProductsHref } from '@/lib/api';
 import type { CategoryNode } from '@/types/api';
 
@@ -105,21 +106,20 @@ export default function ProductFilters({
         </div>
 
         <div className="flex flex-col gap-2">
-          <button
-            type="submit"
-            className="w-full rounded-full bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
-          >
+          <Button type="submit" className="w-full">
             套用篩選
-          </button>
+          </Button>
 
           {hasActiveFilter && (
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="sm"
               onClick={handleReset}
-              className="w-full rounded-full border border-input px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+              className="w-full py-2"
             >
               清除篩選
-            </button>
+            </Button>
           )}
         </div>
       </form>

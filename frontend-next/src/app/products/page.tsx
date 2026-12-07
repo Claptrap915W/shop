@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ProductFilters from '@/components/ProductFilters';
+import { ButtonLink } from '@/components/ui/Button';
 import Pagination from '@/components/ui/Pagination';
 import ProductCard from '@/components/ui/ProductCard';
 import {
@@ -167,12 +168,11 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 目前條件下找不到此頁內容，請回到第 1 頁重新瀏覽。
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                <Link
+                <ButtonLink
                   href={toProductsHref({ category, q, min, max, page: 1 })}
-                  className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
                 >
                   回到第 1 頁
-                </Link>
+                </ButtonLink>
               </div>
             </div>
           )}
@@ -186,12 +186,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 請嘗試更換關鍵字、放寬價格區間，或回到全部商品重新瀏覽。
               </p>
               <div className="mt-6 flex justify-center">
-                <Link
-                  href="/products"
-                  className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
-                >
-                  瀏覽全部商品
-                </Link>
+                <ButtonLink href="/products">瀏覽全部商品</ButtonLink>
               </div>
             </div>
           )}
