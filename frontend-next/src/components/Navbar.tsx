@@ -40,11 +40,11 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+    <header className="sticky top-0 z-40 border-b border-border bg-background backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           href="/"
-          className="text-lg font-bold tracking-widest text-zinc-900 dark:text-zinc-50"
+          className="text-lg font-bold tracking-widest text-foreground"
         >
           NOVA SHOP
         </Link>
@@ -56,8 +56,8 @@ export default function Navbar() {
               href={item.href}
               className={`text-sm font-medium transition-colors ${
                 isActive(item.href)
-                  ? 'text-zinc-950 underline decoration-2 underline-offset-8 dark:text-white'
-                  : 'text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white'
+                  ? 'text-foreground underline decoration-2 underline-offset-8'
+                  : 'text-muted-foreground hover:text-foreground'
               }`}
             >
               {item.label}
@@ -72,11 +72,11 @@ export default function Navbar() {
             onChange={(e) => setKeyword(e.target.value)}
             placeholder="搜尋商品、顏色、SKU..."
             aria-label="搜尋商品"
-            className="w-48 rounded-full border border-zinc-300 bg-zinc-50 px-3.5 py-1.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-zinc-400"
+            className="w-48 rounded-full border border-input bg-muted/50 px-3.5 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
           />
           <button
             type="submit"
-            className="rounded-full bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+            className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/85"
           >
             搜尋
           </button>
@@ -87,14 +87,14 @@ export default function Navbar() {
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-expanded={mobileOpen}
           aria-label="切換手機選單"
-          className="inline-flex items-center justify-center rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-700 md:hidden dark:border-zinc-700 dark:text-zinc-200"
+          className="inline-flex items-center justify-center rounded-lg border border-input px-3 py-1.5 text-sm font-medium text-foreground md:hidden"
         >
           {mobileOpen ? '關閉' : '選單'}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-zinc-200 bg-white px-4 py-4 md:hidden dark:border-zinc-800 dark:bg-zinc-950">
+        <div className="border-t border-border bg-background px-4 py-4 md:hidden">
           <form onSubmit={handleSearch} className="mb-4 flex items-center gap-2">
             <input
               type="search"
@@ -102,11 +102,11 @@ export default function Navbar() {
               onChange={(e) => setKeyword(e.target.value)}
               placeholder="搜尋商品、顏色、SKU..."
               aria-label="手機版搜尋商品"
-              className="flex-1 rounded-full border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+              className="flex-1 rounded-full border border-input bg-muted/50 px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
             />
             <button
               type="submit"
-              className="rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-900"
+              className="rounded-full bg-primary px-4 py-2 text-xs font-medium text-primary-foreground"
             >
               搜尋
             </button>
@@ -120,8 +120,8 @@ export default function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                   isActive(item.href)
-                    ? 'bg-zinc-100 text-zinc-950 dark:bg-zinc-800 dark:text-white'
-                    : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-white'
+                    ? 'bg-muted text-foreground'
+                    : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                 }`}
               >
                 {item.label}

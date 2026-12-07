@@ -54,9 +54,9 @@ export default function Pagination({
   return (
     <nav
       aria-label="商品分頁"
-      className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-zinc-200 pt-6 sm:flex-row dark:border-zinc-800"
+      className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row"
     >
-      <p className="text-xs text-zinc-500 dark:text-zinc-400">
+      <p className="text-xs text-muted-foreground">
         第 {safeCurrent} / {totalPages} 頁（共 {totalCount} 件商品）
       </p>
 
@@ -64,14 +64,14 @@ export default function Pagination({
         {hasPrev ? (
           <Link
             href={buildHref(safeCurrent - 1)}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="rounded-lg border border-input bg-surface px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
             上一頁
           </Link>
         ) : (
           <span
             aria-disabled="true"
-            className="cursor-not-allowed rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-sm font-medium text-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-600"
+            className="cursor-not-allowed rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm font-medium text-muted-foreground/70"
           >
             上一頁
           </span>
@@ -82,7 +82,7 @@ export default function Pagination({
             return (
               <span
                 key={token}
-                className="px-2 py-1.5 text-sm text-zinc-400 dark:text-zinc-500"
+                className="px-2 py-1.5 text-sm text-muted-foreground/70"
               >
                 …
               </span>
@@ -97,8 +97,8 @@ export default function Pagination({
               aria-current={isCurrent ? 'page' : undefined}
               className={`min-w-9 rounded-lg px-3 py-1.5 text-center text-sm font-medium transition-colors ${
                 isCurrent
-                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                  : 'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'border border-input bg-surface text-foreground hover:bg-muted'
               }`}
             >
               {token}
@@ -109,14 +109,14 @@ export default function Pagination({
         {hasNext ? (
           <Link
             href={buildHref(safeCurrent + 1)}
-            className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="rounded-lg border border-input bg-surface px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
             下一頁
           </Link>
         ) : (
           <span
             aria-disabled="true"
-            className="cursor-not-allowed rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-sm font-medium text-zinc-400 dark:border-zinc-800 dark:bg-zinc-900/50 dark:text-zinc-600"
+            className="cursor-not-allowed rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm font-medium text-muted-foreground/70"
           >
             下一頁
           </span>

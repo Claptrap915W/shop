@@ -42,39 +42,39 @@ const FAQ_ITEMS: readonly FaqItem[] = [
 export default function FaqsPage() {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-      <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
         Frequently Asked Questions
       </p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50">
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
         常見問題
       </h1>
-      <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         整理購物前最常遇到的疑問，點擊下方題目即可展開完整解答。
       </p>
 
-      <div className="mt-8 divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="mt-8 divide-y divide-border rounded-xl border border-border bg-surface">
         {FAQ_ITEMS.map((item, index) => (
           <details key={item.question} open={index === 0} className="group p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-zinc-900 sm:text-base dark:text-zinc-50">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-foreground sm:text-base">
               <span>{item.question}</span>
-              <span className="shrink-0 text-zinc-400 transition-transform group-open:rotate-45">
+              <span className="shrink-0 text-muted-foreground/70 transition-transform group-open:rotate-45">
                 +
               </span>
             </summary>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               {item.answer}
             </p>
           </details>
         ))}
       </div>
 
-      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-muted/50 p-6">
+        <p className="text-sm text-muted-foreground">
           想了解詳細運費、配送時效與退換貨流程？
         </p>
         <Link
           href="/shipping"
-          className="rounded-full border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          className="rounded-full border border-input bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
           查看運送與退換貨說明
         </Link>

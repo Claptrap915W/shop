@@ -15,10 +15,10 @@ export default function ProductCard({
   const imgSrc = toProxyMediaPath(product.image);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-shadow hover:shadow-md">
       <Link
         href={`/products/${product.slug}`}
-        className="relative block aspect-square w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800"
+        className="relative block aspect-square w-full overflow-hidden bg-muted"
       >
         {imgSrc ? (
           <Image
@@ -30,7 +30,7 @@ export default function ProductCard({
             className="object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-xs text-zinc-400">
+          <div className="flex h-full items-center justify-center text-xs text-muted-foreground/70">
             暫無圖片
           </div>
         )}
@@ -40,22 +40,22 @@ export default function ProductCard({
         {product.category && (
           <Link
             href={`/products?category=${encodeURIComponent(product.category.slug)}`}
-            className="self-start rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200 hover:text-zinc-900 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+            className="self-start rounded-full bg-muted/50 px-2.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             {product.category.name}
           </Link>
         )}
 
-        <h3 className="mt-2 line-clamp-2 text-base font-semibold text-zinc-900 dark:text-zinc-50">
+        <h3 className="mt-2 line-clamp-2 text-base font-semibold text-foreground">
           <Link
             href={`/products/${product.slug}`}
-            className="transition-colors hover:text-zinc-600 dark:hover:text-zinc-300"
+            className="transition-colors hover:text-muted-foreground"
           >
             {product.name}
           </Link>
         </h3>
 
-        <p className="mt-auto pt-3 text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+        <p className="mt-auto pt-3 text-sm font-semibold text-foreground">
           {formatPrice(product.base_price)}
         </p>
       </div>

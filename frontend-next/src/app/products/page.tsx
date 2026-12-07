@@ -104,15 +104,15 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <header className="border-b border-zinc-200 pb-6 dark:border-zinc-800">
-        <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+      <header className="border-b border-border pb-6">
+        <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           Catalog
         </p>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-50">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
             {activeCategoryName ? activeCategoryName : '全部商品'}
           </h1>
-          <span className="text-sm font-medium text-zinc-600 dark:text-zinc-400">
+          <span className="text-sm font-medium text-muted-foreground">
             共 {totalCount} 件商品
           </span>
         </div>
@@ -135,17 +135,17 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 <Link
                   key={chip.label}
                   href={chip.href}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-zinc-300 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-input bg-muted/50 px-3 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted"
                 >
                   <span>{chip.label}</span>
-                  <span aria-hidden="true" className="text-zinc-400">
+                  <span aria-hidden="true" className="text-muted-foreground/70">
                     ×
                   </span>
                 </Link>
               ))}
               <Link
                 href="/products"
-                className="text-xs font-medium text-zinc-600 underline underline-offset-4 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                className="text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
               >
                 重設條件
               </Link>
@@ -153,23 +153,23 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           )}
 
           {hasApiError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
+            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
               無法取得商品清單（{productsResult.error}），請確認後端 API 服務是否已啟動。
             </div>
           )}
 
           {isNotFound && (
-            <div className="rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900/50">
-              <p className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            <div className="rounded-2xl border border-dashed border-border bg-muted/50 px-6 py-14 text-center">
+              <p className="text-base font-semibold text-foreground">
                 頁碼超出範圍
               </p>
-              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="mt-2 text-sm text-muted-foreground">
                 目前條件下找不到此頁內容，請回到第 1 頁重新瀏覽。
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
                   href={toProductsHref({ category, q, min, max, page: 1 })}
-                  className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+                  className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
                 >
                   回到第 1 頁
                 </Link>
@@ -178,17 +178,17 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           )}
 
           {!hasApiError && !isNotFound && products.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-zinc-300 bg-zinc-50 px-6 py-14 text-center dark:border-zinc-700 dark:bg-zinc-900/50">
-              <p className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            <div className="rounded-2xl border border-dashed border-border bg-muted/50 px-6 py-14 text-center">
+              <p className="text-base font-semibold text-foreground">
                 找不到符合條件的商品
               </p>
-              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="mt-2 text-sm text-muted-foreground">
                 請嘗試更換關鍵字、放寬價格區間，或回到全部商品重新瀏覽。
               </p>
               <div className="mt-6 flex justify-center">
                 <Link
                   href="/products"
-                  className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+                  className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
                 >
                   瀏覽全部商品
                 </Link>

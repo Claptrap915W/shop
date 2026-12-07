@@ -44,36 +44,36 @@ const RETURN_RULES: readonly string[] = [
 export default function ShippingPage() {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-      <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
         Shipping &amp; Returns
       </p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50">
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
         運送與退換貨說明
       </h1>
-      <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
         所有現貨訂單皆於確認付款後 1 – 2 個工作天內安排出貨，以下為配送選項與售後規範。
       </p>
 
       <section aria-label="配送方式" className="mt-10">
-        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+        <h2 className="text-lg font-semibold text-foreground">
           配送方式與時效
         </h2>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {SHIPPING_OPTIONS.map((option) => (
             <div
               key={option.name}
-              className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900"
+              className="rounded-xl border border-border bg-surface p-5"
             >
-              <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+              <h3 className="text-base font-semibold text-foreground">
                 {option.name}
               </h3>
-              <p className="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+              <p className="mt-2 text-sm font-medium text-accent">
                 {option.fee}
               </p>
-              <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="mt-1 text-xs text-muted-foreground">
                 預計送達：{option.eta}
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                 {option.note}
               </p>
             </div>
@@ -83,15 +83,15 @@ export default function ShippingPage() {
 
       <section
         aria-label="退換貨政策"
-        className="mt-12 rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
+        className="mt-12 rounded-xl border border-border bg-surface p-6"
       >
-        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+        <h2 className="text-lg font-semibold text-foreground">
           14 天鑑賞期與退換貨須知
         </h2>
-        <ul className="mt-4 space-y-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <ul className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
           {RETURN_RULES.map((rule) => (
             <li key={rule} className="flex items-start gap-2.5">
-              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-900 dark:bg-zinc-100" />
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
               <span>{rule}</span>
             </li>
           ))}
@@ -101,13 +101,13 @@ export default function ShippingPage() {
       <div className="mt-10 flex flex-wrap items-center gap-3">
         <Link
           href="/products"
-          className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+          className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
         >
           開始逛逛商品
         </Link>
         <Link
           href="/faqs"
-          className="rounded-full border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          className="rounded-full border border-input px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
           回到常見問題
         </Link>

@@ -5,53 +5,53 @@ export default function ProductsLoading() {
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <div className="animate-pulse">
         {/* 頁首標題骨架 */}
-        <div className="border-b border-zinc-200 pb-6 dark:border-zinc-800">
-          <div className="h-3 w-24 rounded bg-zinc-200 dark:bg-zinc-800" />
-          <div className="mt-3 h-8 w-48 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
-          <div className="mt-2 h-4 w-72 rounded bg-zinc-200 dark:bg-zinc-800" />
+        <div className="border-b border-border pb-6">
+          <div className="h-3 w-24 rounded bg-muted" />
+          <div className="mt-3 h-8 w-48 rounded-lg bg-muted" />
+          <div className="mt-2 h-4 w-72 rounded bg-muted" />
         </div>
 
         {/* 左側篩選 + 右側 6 張商品卡片骨架 */}
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">
-          <aside className="space-y-6 rounded-2xl border border-zinc-200 bg-white p-5 dark:border-zinc-800 dark:bg-zinc-900">
+          <aside className="space-y-6 rounded-2xl border border-border bg-surface p-5">
             <div className="space-y-3">
-              <div className="h-4 w-20 rounded bg-zinc-200 dark:bg-zinc-800" />
-              <div className="h-10 w-full rounded-lg bg-zinc-200 dark:bg-zinc-800" />
+              <div className="h-4 w-20 rounded bg-muted" />
+              <div className="h-10 w-full rounded-lg bg-muted" />
             </div>
             <div className="space-y-3">
-              <div className="h-4 w-24 rounded bg-zinc-200 dark:bg-zinc-800" />
+              <div className="h-4 w-24 rounded bg-muted" />
               <div className="grid grid-cols-2 gap-2">
-                <div className="h-10 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
-                <div className="h-10 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
+                <div className="h-10 rounded-lg bg-muted" />
+                <div className="h-10 rounded-lg bg-muted" />
               </div>
-              <div className="h-10 w-full rounded-full bg-zinc-200 dark:bg-zinc-800" />
+              <div className="h-10 w-full rounded-full bg-muted" />
             </div>
-            <div className="space-y-2.5 border-t border-zinc-200 pt-5 dark:border-zinc-800">
-              <div className="h-4 w-20 rounded bg-zinc-200 dark:bg-zinc-800" />
-              <div className="h-8 w-full rounded-lg bg-zinc-200 dark:bg-zinc-800" />
-              <div className="h-8 w-5/6 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
-              <div className="h-8 w-4/6 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
-              <div className="h-8 w-5/6 rounded-lg bg-zinc-200 dark:bg-zinc-800" />
+            <div className="space-y-2.5 border-t border-border pt-5">
+              <div className="h-4 w-20 rounded bg-muted" />
+              <div className="h-8 w-full rounded-lg bg-muted" />
+              <div className="h-8 w-5/6 rounded-lg bg-muted" />
+              <div className="h-8 w-4/6 rounded-lg bg-muted" />
+              <div className="h-8 w-5/6 rounded-lg bg-muted" />
             </div>
           </aside>
 
           <section>
             <div className="mb-6 flex items-center justify-between">
-              <div className="h-5 w-36 rounded bg-zinc-200 dark:bg-zinc-800" />
-              <div className="h-5 w-20 rounded bg-zinc-200 dark:bg-zinc-800" />
+              <div className="h-5 w-36 rounded bg-muted" />
+              <div className="h-5 w-20 rounded bg-muted" />
             </div>
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {SKELETON_CARDS.map((card) => (
                 <div
                   key={card}
-                  className="overflow-hidden rounded-2xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900"
+                  className="overflow-hidden rounded-2xl border border-border bg-surface"
                 >
-                  <div className="aspect-square w-full bg-zinc-200 dark:bg-zinc-800" />
+                  <div className="aspect-square w-full bg-muted" />
                   <div className="space-y-3 p-4">
-                    <div className="h-5 w-16 rounded-full bg-zinc-200 dark:bg-zinc-800" />
-                    <div className="h-5 w-3/4 rounded bg-zinc-200 dark:bg-zinc-800" />
-                    <div className="h-4 w-24 rounded bg-zinc-200 dark:bg-zinc-800" />
+                    <div className="h-5 w-16 rounded-full bg-muted" />
+                    <div className="h-5 w-3/4 rounded bg-muted" />
+                    <div className="h-4 w-24 rounded bg-muted" />
                   </div>
                 </div>
               ))}

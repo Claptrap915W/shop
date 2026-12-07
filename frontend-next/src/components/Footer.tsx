@@ -20,23 +20,23 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto border-t border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
+    <footer className="mt-auto border-t border-border bg-muted/50">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
           <div>
             <Link
               href="/"
-              className="text-base font-bold tracking-widest text-zinc-900 dark:text-zinc-50"
+              className="text-base font-bold tracking-widest text-foreground"
             >
               NOVA SHOP
             </Link>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               簡約實穿的日常服飾選物店，提供清晰規格、即時庫存與安心售後體驗。
             </p>
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
               探索商品
             </h2>
             <ul className="mt-3 space-y-2">
@@ -44,7 +44,7 @@ export default function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-sm text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {item.label}
                   </Link>
@@ -54,7 +54,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
               顧客服務
             </h2>
             <ul className="mt-3 space-y-2">
@@ -62,7 +62,7 @@ export default function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-sm text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white"
+                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {item.label}
                   </Link>
@@ -72,7 +72,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-zinc-200 pt-6 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+        <div className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
           © {year} NOVA Shop. All rights reserved.
         </div>
       </div>

@@ -32,13 +32,13 @@ const BRAND_VALUES: readonly BrandValue[] = [
 export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-      <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500">
+      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
         About NOVA Shop
       </p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl dark:text-zinc-50">
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
         為日常而生的簡約服飾選物
       </h1>
-      <p className="mt-5 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
+      <p className="mt-5 text-base leading-relaxed text-muted-foreground">
         NOVA Shop 創立於香港，致力於以合理的價格提供高品質基礎款與季節選品。我們相信好衣服不該讓人花時間煩惱搭配，而是穿上就能自在出門的日常夥伴。
       </p>
 
@@ -46,30 +46,30 @@ export default function AboutPage() {
         {BRAND_VALUES.map((item) => (
           <div
             key={item.title}
-            className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-zinc-900"
+            className="rounded-xl border border-border bg-surface p-6"
           >
-            <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            <h2 className="text-base font-semibold text-foreground">
               {item.title}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {item.description}
             </p>
           </div>
         ))}
       </section>
 
-      <div className="mt-12 flex flex-wrap items-center gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-6 dark:border-zinc-800 dark:bg-zinc-900/60">
+      <div className="mt-12 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/50 p-6">
         <div className="flex-1">
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+          <h2 className="text-base font-semibold text-foreground">
             準備好挑選你的日常單品了嗎？
           </h2>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-1 text-sm text-muted-foreground">
             前往商品目錄，依分類、關鍵字與預算快速找到合適款式。
           </p>
         </div>
         <Link
           href="/products"
-          className="rounded-full bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
+          className="rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
         >
           瀏覽全部商品
         </Link>
