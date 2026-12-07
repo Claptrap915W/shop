@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ProductFilters from '@/components/ProductFilters';
+import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import Pagination from '@/components/ui/Pagination';
 import ProductCard from '@/components/ui/ProductCard';
@@ -154,9 +155,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           )}
 
           {hasApiError && (
-            <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+            <Alert>
               無法取得商品清單（{productsResult.error}），請確認後端 API 服務是否已啟動。
-            </div>
+            </Alert>
           )}
 
           {isNotFound && (

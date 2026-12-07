@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 import ProductVariantSelector from '@/components/ProductVariantSelector';
+import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
 import { fetchProductDetail } from '@/lib/api';
 
@@ -86,9 +87,9 @@ export default async function ProductDetailPage({
 
       {result.error || !product ? (
         <div className="space-y-4">
-          <div className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          <Alert>
             無法取得商品詳情（{result.error ?? '未知錯誤'}），請確認後端 API 服務是否已啟動。
-          </div>
+          </Alert>
           <ButtonLink href="/products" variant="secondary">
             返回全部商品
           </ButtonLink>

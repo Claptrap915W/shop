@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Alert } from '@/components/ui/Alert';
 import ProductCard from '@/components/ui/ProductCard';
 import { fetchCategories, fetchProducts } from '@/lib/api';
 
@@ -142,9 +143,9 @@ export default async function HomePage() {
         </div>
 
         {productsResult.error && (
-          <div className="mt-6 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+          <Alert className="mt-6">
             目前無法取得商品資料（{productsResult.error}），請確認後端 API 服務是否已啟動。
-          </div>
+          </Alert>
         )}
 
         {!productsResult.error && products.length === 0 && (

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import ProductGallery, { type GalleryImage } from '@/components/ProductGallery';
+import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { useCart } from '@/context/CartContext';
 import { formatPrice, toProxyMediaPath } from '@/lib/api';
@@ -238,9 +239,9 @@ export default function ProductVariantSelector({
         </div>
 
         {!hasVariants ? (
-          <div className="rounded-xl border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
+          <Alert variant="info">
             此商品目前尚未設定顏色與尺寸規格，暫時無法訂購。
-          </div>
+          </Alert>
         ) : (
           <div className="space-y-6">
             {/* 顏色選擇 */}
@@ -357,25 +358,22 @@ export default function ProductVariantSelector({
           </Button>
 
           {feedback?.type === 'success' && (
-            <div
-              role="status"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm"
+            <Alert
+              variant="success"
+              className="flex flex-wrap items-center justify-between gap-3"
             >
-              <span className="font-medium text-accent">已加入購物車</span>
+              <span className="font-medium">已加入購物車</span>
               <Link
                 href="/cart"
                 className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
               >
                 前往購物車 →
               </Link>
-            </div>
+            </Alert>
           )}
 
           {feedback?.type === 'conflict' && (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
-            >
+            <Alert className="flex flex-wrap items-center justify-between gap-2 font-medium">
               <span>
                 庫存僅剩 {feedback.available} 件（購物車內數量已達庫存上限）
               </span>
@@ -385,16 +383,11 @@ export default function ProductVariantSelector({
               >
                 前往購物車
               </Link>
-            </div>
+            </Alert>
           )}
 
           {feedback?.type === 'error' && (
-            <div
-              role="alert"
-              className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
-            >
-              加入購物車失敗（{feedback.message}）
-            </div>
+            <Alert>加入購物車失敗（{feedback.message}）</Alert>
           )}
         </div>
 
