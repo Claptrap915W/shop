@@ -6,11 +6,9 @@
 
 ## 一、現有專案體檢報告（核對實際檔案後的清理與改善清單）
 
-### 1. 建議在 Phase 1 順手擋掉的「環境雜物」
-- **根目錄散落資料庫備份檔（資安與誤推風險）**：根目錄有 `db_backup.json`、`db_backup_6.9.json`、`db_backup_6.10.json`、`db_backup_6.15.json` 與 `users_6.20.json`。目前 `.gitignore` 沒擋這些 JSON 檔，容易誤把帳號資料推上 GitHub。建議移到專案外備份，並在 `.gitignore` 補上忽略規則。
-- **系統暫存與目錄清單檔**：`.DS_Store` 已被 Git 追蹤，根目錄另有 115KB 的 `filelist.txt`。
-- **`.gitignore` 缺少前端規則**：目前只有 Python 規則，需補上 `.DS_Store`、`node_modules/`、`.next/`、`*backup*.json`、`users_*.json`。
-- **目前停在 `learning` 分支且有未提交修改**：包含 `frontend/src/pages/PracticePage.jsx`、`StudyProductListPage.jsx` 與練習專案 `library_demo/`。切回 `main` 前必須先在 `learning` 分支 Stash 或 Commit，否則 Git 會阻擋切換。
+### 1. Phase 1 環境雜物與 `.gitignore`（已完成 ✅）
+- 已由乾淨的 `main` 切出 Next.js 遷移分支（`feat/nextjs-YYYYMMDD-model`）。
+- 已補齊 `.gitignore` 規則（忽略 `.DS_Store`、`node_modules/`、`.next/`、`*backup*.json`、`users_*.json` 等雜物與備份檔）。
 
 ### 2. 留到 Phase 7 最後才刪除的「歷史遺留物」（Phase 1～6 先別刪！）
 - **舊商業套版殘留檔**：`dz.py`（469 行資源字典）、`custom_context_processor.py`、`templates/`（28 個舊 Django HTML 模板）、`config/static/`（含 jQuery、Bootstrap 與無用的 PHP 寄信腳本 `config/static/script/*.php`），以及 `requirements.txt` 裡的 `django-widget-tweaks`。
@@ -65,40 +63,50 @@
 
 ## 四、各階段執行細項（Phase 1 ～ Phase 7）
 
-## Phase 1：環境整理、開分支與 TypeScript 最小連線驗證
+## Phase 1：環境整理、開分支與 TypeScript 最小連線驗證（已完成 ✅）
 
-### 具體目標
-1. 收好目前 `learning` 分支未提交變動，切回 `main` 建立標註日期與模型的分支 `feat/nextjs-YYYYMMDD-model`。
+### 具體目標（皆已完成）
+1. 由 `main` 建立標註日期與模型的分支 `feat/nextjs-YYYYMMDD-model`。
 2. 更新 `.gitignore`（加入 `.DS_Store`、`node_modules/`、`.next/`、`*backup*.json`、`users_*.json`）。
 3. 以 TypeScript + Tailwind + App Router 建立 `frontend-next/`，設定 `next.config.ts` 轉發 `/api/v1/*` 與 `/media/*`。
-4. 建立 `src/types/api.ts` 寫好第一個 `PaginatedResponse<T>` 與 `ProductListItem` 型別，在首頁印出真實商品名稱與價格。
+4. 建立 `src/types/api.ts` 與 `src/lib/api.ts`，寫好 `PaginatedResponse<T>` 與 `ProductListItem` 型別，在首頁印出真實商品名稱與價格。
 
-### Phase 1 最小驗證下一步指令（依序執行）
+### Phase 1 初始化指令參考（已完成，留存備查）
 ```bash
-# 步驟 1：收好 learning 分支未提交練習檔，切回 main 開新分支（請將日期與模型名稱換成當下值）
-git status
-git stash push -m "wip: save learning branch changes before nextjs migration"
+# 步驟 1：由 main 建立新分支（依日期與模型命名）
 git switch main
-git switch -c feat/nextjs-20261203-gemini
+git switch -c feat/nextjs-YYYYMMDD-model
 
 # 步驟 2：建立 TypeScript + Tailwind + App Router 的 frontend-next 專案
 npx create-next-app@latest frontend-next --ts --tailwind --eslint --app --src-dir --import-alias "@/*" --use-npm
 ```
 
-接著打開 `frontend-next/next.config.ts`，貼上反向代理設定：
+`frontend-next/next.config.ts` 反向代理寫法（改讀環境變數 `DJANGO_API_ORIGIN`，不硬寫死本機地址）：
 ```ts
 import type { NextConfig } from "next";
 
+const djangoOrigin = (
+  process.env.DJANGO_API_ORIGIN ?? "http://127.0.0.1:8000"
+).replace(/\/+$/, "");
+
 const nextConfig: NextConfig = {
+  skipTrailingSlashRedirect: true,
+  images: {
+    unoptimized: true,
+  },
   async rewrites() {
     return [
       {
+        source: "/api/v1/:path*/",
+        destination: `${djangoOrigin}/api/v1/:path*/`,
+      },
+      {
         source: "/api/v1/:path*",
-        destination: "http://127.0.0.1:8000/api/v1/:path*",
+        destination: `${djangoOrigin}/api/v1/:path*`,
       },
       {
         source: "/media/:path*",
-        destination: "http://127.0.0.1:8000/media/:path*",
+        destination: `${djangoOrigin}/media/:path*`,
       },
     ];
   },
@@ -137,6 +145,7 @@ cd frontend-next && npm run lint && npm run build
 1. 完成共用 `Navbar`、`Footer` 與基礎靜態說明頁（`/about`、`/faqs`、運送與退換貨說明）。
 2. 完成首頁 `/`（主視覺 Banner + 精選上架商品卡片）。
 3. 完成 `/products`：串接 `/api/v1/categories/` 分類樹（補齊 `CategoryNode` 型別）、關鍵字 `q`、價格區間 `min/max`、每頁 6 筆分頁按鈕，以及 `loading.tsx` 骨架屏與查無商品空狀態。
+- **Next.js 16 提醒**：`searchParams` 為 `Promise`（需 `await`），實作前請先查閱 `node_modules/next/dist/docs/`。
 
 ### 階段測試（必跑）
 ```bash
@@ -175,7 +184,7 @@ cd frontend-next && npm run lint && npm run build
 
 ### 具體目標
 1. 在 `config/settings.py` 的 `CSRF_TRUSTED_ORIGINS` 加入 `http://localhost:3000` 與 `http://127.0.0.1:3000`（唯一後端設定微調）。
-2. 封裝型別安全的 `apiClient.ts`（自動呼叫 `/api/v1/csrf/` 並在非 GET 請求帶上 `X-CSRFToken` 與 `credentials: 'include'`）。
+2. 擴充既有 `src/lib/api.ts`（自動呼叫 `/api/v1/csrf/` 並在非 GET 請求帶上 `X-CSRFToken` 與 `credentials: 'include'`）。
 3. 建立 `CartContext` 提供全站購物車狀態與 Navbar 件數徽章。
 4. 串接詳情頁「加入購物車」按鈕與 `/cart` 購物車頁（增減數量 `PATCH`、刪除 `DELETE`、處理 `409` 庫存不足提示、空車畫面）。
 
