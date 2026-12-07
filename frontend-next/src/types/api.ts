@@ -84,8 +84,44 @@ export interface ProductQueryParams {
   page?: number;
 }
 
+export interface CartItemColor {
+  id: number;
+  name: string;
+  slug: string;
+}
+
+export interface CartItem {
+  variant_id: number;
+  product_name: string;
+  sku: string;
+  size: string;
+  color: CartItemColor | null;
+  quantity: number;
+  price: string;
+  subtotal: string;
+  image: string | null;
+}
+
+export interface CartResponse {
+  items: CartItem[];
+  total_quantity: number;
+  total_price: string;
+}
+
+export interface CartMutationResponse {
+  variant_id: number;
+  quantity: number;
+}
+
+export interface StockConflictError {
+  detail: string;
+  available: number;
+  requested: number;
+}
+
 export interface ApiResult<T> {
   data: T | null;
   error: string | null;
   status: number | null;
+  conflict?: StockConflictError | null;
 }

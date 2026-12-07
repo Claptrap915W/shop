@@ -17,7 +17,7 @@
 
 ### 3. 後端 API 現況與避坑提醒（本輪不改資料庫）
 - **分頁格式固定每頁 6 筆**：`config/settings.py` 設定 `PAGE_SIZE = 6`，因此 `GET /api/v1/products/` 與 `GET /api/v1/orders/` 回傳 `{ count, next, previous, results: [...] }`，TypeScript 定義與取值務必讀 `data.results`。
-- **跨網域連線解法（`:3000` → `:8000`）**：`config/settings.py` 目前只放行 `:5173`／`:5174`。在 `frontend-next/next.config.ts` 用 `rewrites` 把 `/api/v1/*` 與 `/media/*` 轉發至 `http://127.0.0.1:8000`，瀏覽器即視為同源請求；Phase 4 做 POST 操作前，只需在 `CSRF_TRUSTED_ORIGINS` 多加 `http://localhost:3000` 與 `http://127.0.0.1:3000`。
+- **跨網域連線解法（`:3000` → `:8000`）**：在 `frontend-next/next.config.ts` 用 `rewrites` 把 `/api/v1/*` 與 `/media/*` 轉發至 `http://127.0.0.1:8000`（讀環境變數 `DJANGO_API_ORIGIN`），瀏覽器即視為同源請求；`config/settings.py` 的 `CSRF_TRUSTED_ORIGINS` 亦已放行 `http://localhost:3000` 與 `http://127.0.0.1:3000`（Phase 4 已完成 ✅）。
 - **購物車以 Session 為主**：`carts/api_views.py` 讀寫皆走 Session 購物車（`carts/cart.py`），同瀏覽器重整不會掉資料；跨裝置 DB 購物車同步留待未來擴充。
 - **`accounts` 與 `users` 雙 App 結構**：API 在 `accounts/`，`UserProfile` 模型在 `users/models.py`，運作正常，遷移期間勿合併以免動到 migration。
 

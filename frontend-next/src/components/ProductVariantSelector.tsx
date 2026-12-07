@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import ProductGallery, { type GalleryImage } from '@/components/ProductGallery';
 import { Button } from '@/components/ui/Button';
+import { useCart } from '@/context/CartContext';
 import { formatPrice, toProxyMediaPath } from '@/lib/api';
 import type {
   ProductColor,
@@ -14,6 +15,12 @@ import type {
 interface ProductVariantSelectorProps {
   product: ProductDetail;
 }
+
+type CartFeedback =
+  | { type: 'success' }
+  | { type: 'conflict'; available: number }
+  | { type: 'error'; message: string }
+  | null;
 
 const SIZE_ORDER: readonly string[] = [
   'XS',
@@ -109,6 +116,7 @@ function isOutOfStock(variant: ProductVariant): boolean {
 export default function ProductVariantSelector({
   product,
 }: ProductVariantSelectorProps) {
+  const { addItem } = useCart();
   const colors = getUniqueColors(product.variants);
   const initialColorId =
     product.current_variant?.color.id ?? colors[0]?.id ?? null;
@@ -117,7 +125,8 @@ export default function ProductVariantSelector({
     initialColorId,
   );
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [cartNotice, setCartNotice] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState<CartFeedback>(null);
 
   const selectedColor =
     colors.find((color) => color.id === selectedColorId) ?? null;
@@ -152,12 +161,42 @@ export default function ProductVariantSelector({
   function handleSelectColor(colorId: number) {
     setSelectedColorId(colorId);
     setSelectedSize(null);
-    setCartNotice(null);
+    setFeedback(null);
   }
 
   function handleSelectSize(size: string) {
     setSelectedSize(size);
-    setCartNotice(null);
+    setFeedback(null);
+  }
+
+  async function handleAddToCart() {
+    if (!selectedVariant || isOutOfStock(selectedVariant) || isSubmitting) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    setFeedback(null);
+
+    const result = await addItem(selectedVariant.id, 1);
+    setIsSubmitting(false);
+
+    if (!result.error) {
+      setFeedback({ type: 'success' });
+      return;
+    }
+
+    if (result.status === 409 && result.conflict) {
+      setFeedback({
+        type: 'conflict',
+        available: result.conflict.available,
+      });
+      return;
+    }
+
+    setFeedback({
+      type: 'error',
+      message: result.error,
+    });
   }
 
   return (
@@ -301,25 +340,61 @@ export default function ProductVariantSelector({
           </div>
         )}
 
-        {/* 加入購物車按鈕（Phase 4 預留） */}
+        {/* 加入購物車按鈕 */}
         <div className="space-y-3">
           <Button
             type="button"
             size="lg"
-            disabled={!canAddToCart}
-            onClick={() => setCartNotice('購物車功能將於 Phase 4 開放')}
+            disabled={!canAddToCart || isSubmitting}
+            onClick={() => void handleAddToCart()}
             className="w-full"
           >
-            {allOutOfStock ? '商品已售完' : '加入購物車'}
+            {allOutOfStock
+              ? '商品已售完'
+              : isSubmitting
+                ? '處理中...'
+                : '加入購物車'}
           </Button>
 
-          {cartNotice && (
-            <p
+          {feedback?.type === 'success' && (
+            <div
               role="status"
-              className="rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm"
             >
-              {cartNotice}
-            </p>
+              <span className="font-medium text-accent">已加入購物車</span>
+              <Link
+                href="/cart"
+                className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
+              >
+                前往購物車 →
+              </Link>
+            </div>
+          )}
+
+          {feedback?.type === 'conflict' && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+            >
+              <span>
+                庫存僅剩 {feedback.available} 件（購物車內數量已達庫存上限）
+              </span>
+              <Link
+                href="/cart"
+                className="shrink-0 underline underline-offset-4"
+              >
+                前往購物車
+              </Link>
+            </div>
+          )}
+
+          {feedback?.type === 'error' && (
+            <div
+              role="alert"
+              className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+            >
+              加入購物車失敗（{feedback.message}）
+            </div>
           )}
         </div>
 

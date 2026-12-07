@@ -1,10 +1,13 @@
 import type {
   ApiResult,
+  CartMutationResponse,
+  CartResponse,
   CategoryNode,
   PaginatedResponse,
   ProductDetail,
   ProductListItem,
   ProductQueryParams,
+  StockConflictError,
 } from '@/types/api';
 
 export const PRODUCTS_PAGE_SIZE = 6;
@@ -120,5 +123,189 @@ export async function fetchProductDetail(
 ): Promise<ApiResult<ProductDetail>> {
   return fetchApi<ProductDetail>(
     `/api/v1/products/${encodeURIComponent(slug)}/`,
+  );
+}
+
+interface SessionRequestOptions {
+  method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
+  body?: Record<string, unknown>;
+  signal?: AbortSignal;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function parseStockConflict(body: unknown): StockConflictError | null {
+  if (
+    isRecord(body) &&
+    typeof body.detail === 'string' &&
+    typeof body.available === 'number' &&
+    typeof body.requested === 'number'
+  ) {
+    return {
+      detail: body.detail,
+      available: body.available,
+      requested: body.requested,
+    };
+  }
+  return null;
+}
+
+function getCsrfTokenFromCookie(): string {
+  if (typeof document === 'undefined') {
+    return '';
+  }
+  const match = document.cookie.match(/(?:^|;\s*)csrftoken=([^;]+)/);
+  return match ? decodeURIComponent(match[1]) : '';
+}
+
+let csrfRequestPromise: Promise<string> | null = null;
+
+async function ensureCsrfToken(): Promise<string> {
+  const existing = getCsrfTokenFromCookie();
+  if (existing) {
+    return existing;
+  }
+  if (typeof window === 'undefined') {
+    return '';
+  }
+
+  if (!csrfRequestPromise) {
+    csrfRequestPromise = fetch(`${getApiBaseUrl()}/api/v1/csrf/`, {
+      method: 'GET',
+      credentials: 'include',
+      cache: 'no-store',
+    })
+      .then(() => getCsrfTokenFromCookie())
+      .catch(() => '')
+      .finally(() => {
+        csrfRequestPromise = null;
+      });
+  }
+
+  return csrfRequestPromise;
+}
+
+async function fetchSessionApi<T>(
+  path: string,
+  options?: SessionRequestOptions,
+): Promise<ApiResult<T>> {
+  const method = options?.method ?? 'GET';
+  const headers: Record<string, string> = {};
+
+  if (options?.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+
+  if (method !== 'GET') {
+    const csrfToken = await ensureCsrfToken();
+    if (csrfToken) {
+      headers['X-CSRFToken'] = csrfToken;
+    }
+  }
+
+  const url = `${getApiBaseUrl()}${path}`;
+  try {
+    const res = await fetch(url, {
+      method,
+      headers,
+      credentials: 'include',
+      cache: 'no-store',
+      signal: options?.signal,
+      body:
+        options?.body !== undefined ? JSON.stringify(options.body) : undefined,
+    });
+
+    if (!res.ok) {
+      const rawText = await res.text();
+      let parsedBody: unknown = null;
+      if (rawText) {
+        try {
+          parsedBody = JSON.parse(rawText) as unknown;
+        } catch {
+          parsedBody = null;
+        }
+      }
+
+      const conflict =
+        res.status === 409 ? parseStockConflict(parsedBody) : null;
+
+      let error: string;
+      if (conflict) {
+        error = `庫存僅剩 ${conflict.available} 件`;
+      } else if (
+        isRecord(parsedBody) &&
+        typeof parsedBody.detail === 'string'
+      ) {
+        error = parsedBody.detail;
+      } else {
+        error = `API ${res.status}: ${res.statusText}`;
+      }
+
+      return {
+        data: null,
+        error,
+        status: res.status,
+        conflict,
+      };
+    }
+
+    if (res.status === 204) {
+      return { data: null, error: null, status: 204, conflict: null };
+    }
+
+    const rawText = await res.text();
+    if (!rawText) {
+      return { data: null, error: null, status: res.status, conflict: null };
+    }
+
+    const data = JSON.parse(rawText) as T;
+    return { data, error: null, status: res.status, conflict: null };
+  } catch (err) {
+    return {
+      data: null,
+      error: err instanceof Error ? err.message : 'Failed to connect to API',
+      status: null,
+      conflict: null,
+    };
+  }
+}
+
+export async function fetchCart(): Promise<ApiResult<CartResponse>> {
+  return fetchSessionApi<CartResponse>('/api/v1/cart/');
+}
+
+export async function addToCart(
+  variantId: number,
+  quantity = 1,
+): Promise<ApiResult<CartMutationResponse>> {
+  return fetchSessionApi<CartMutationResponse>('/api/v1/cart/items/', {
+    method: 'POST',
+    body: { variant_id: variantId, quantity },
+  });
+}
+
+export async function updateCartItem(
+  variantId: number,
+  quantity: number,
+): Promise<ApiResult<CartMutationResponse>> {
+  return fetchSessionApi<CartMutationResponse>(
+    `/api/v1/cart/items/${encodeURIComponent(String(variantId))}/`,
+    {
+      method: 'PATCH',
+      body: { quantity },
+    },
+  );
+}
+
+export async function removeCartItem(
+  variantId: number,
+): Promise<ApiResult<null>> {
+  return fetchSessionApi<null>(
+    `/api/v1/cart/items/${encodeURIComponent(String(variantId))}/`,
+    {
+      method: 'DELETE',
+    },
   );
 }
