@@ -15,3 +15,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## UI 單一資訊源（Single Source of Truth）
+- **色票與字體**：一律先定義於 `src/app/globals.css` 的 `@theme` 再使用，禁止在頁面散落寫死零散色碼。
+- **既有共用元件優先復用**（勿重複造輪子）：
+  - 版面級：`src/components/Navbar.tsx`、`src/components/Footer.tsx`
+  - 共用 UI：`src/components/ui/ProductCard.tsx`、`src/components/ui/Pagination.tsx`
+- **新增元件規範**：後續新增按鈕／表單／空狀態／Toast 共用元件一律集中於 `src/components/ui/` 並同步更新此清單。

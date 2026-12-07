@@ -6,6 +6,7 @@
 - **雙語後置**：Phase 1～6 先用單語跑通購物結帳閉環，Phase 7 再加 `next-intl` 中英雙語，避免前期路由複雜化。
 - **測試門檻**：每階段必過「階段測試」（`npm run lint`、`npm run build`、`manage.py test`），最後跑「全站總測試」。
 - **省 Token 開工口訣**：每次新對話只讀本總表＋`docs/NEXTJS_REFERENCE.md` 的**當下單一 Phase 段落**。
+- **定期巡檢防過期**：每完成 2 個 Phase（P2／P4／P6），核對一次本表與 `docs/NEXTJS_REFERENCE.md`，清理過期描述並維持短條列、人話好讀。
 
 ## 分支命名規範
 - 格式：`feat/nextjs-YYYYMMDD-model`（例：`feat/nextjs-20261203-gemini`），由 `main` 切出。
