@@ -37,6 +37,45 @@ export interface ProductListItem {
   category: CategoryBrief | null;
 }
 
+export interface ProductColor {
+  id: number;
+  name: string;
+  slug: string;
+  hex_code: string;
+}
+
+export interface ProductImage {
+  id: number;
+  image: string;
+  alt_text: string;
+  display_order: number;
+  color: ProductColor | null;
+}
+
+export interface ProductVariant {
+  id: number;
+  sku: string;
+  color: ProductColor;
+  size: string;
+  price: string;
+  stock: number;
+  in_stock: boolean;
+}
+
+export interface ProductDetail {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  base_price: string;
+  image: string | null;
+  category: CategoryBrief | null;
+  variants: ProductVariant[];
+  images: ProductImage[];
+  current_variant: ProductVariant | null;
+  current_color_variants: ProductVariant[];
+}
+
 export interface ProductQueryParams {
   category?: string;
   q?: string;

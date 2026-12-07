@@ -1,0 +1,396 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState } from 'react';
+import { formatPrice, toProxyMediaPath } from '@/lib/api';
+import type {
+  ProductColor,
+  ProductDetail,
+  ProductVariant,
+} from '@/types/api';
+
+interface ProductVariantSelectorProps {
+  product: ProductDetail;
+}
+
+interface GalleryImage {
+  id: string;
+  src: string;
+  alt: string;
+}
+
+const SIZE_ORDER: readonly string[] = [
+  'XS',
+  'S',
+  'M',
+  'L',
+  'XL',
+  '2XL',
+  '3XL',
+];
+
+function sortSizes(variants: ProductVariant[]): ProductVariant[] {
+  return [...variants].sort((a, b) => {
+    const idxA = SIZE_ORDER.indexOf(a.size);
+    const idxB = SIZE_ORDER.indexOf(b.size);
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    if (idxA !== -1) return -1;
+    if (idxB !== -1) return 1;
+    return a.size.localeCompare(b.size);
+  });
+}
+
+function getUniqueColors(variants: ProductVariant[]): ProductColor[] {
+  const seen = new Set<number>();
+  const colors: ProductColor[] = [];
+  for (const variant of variants) {
+    if (!seen.has(variant.color.id)) {
+      seen.add(variant.color.id);
+      colors.push(variant.color);
+    }
+  }
+  return colors;
+}
+
+function buildGalleryImages(
+  product: ProductDetail,
+  selectedColorId: number | null,
+): GalleryImage[] {
+  if (selectedColorId !== null) {
+    const colorMatched = [...product.images]
+      .filter((img) => img.color?.id === selectedColorId)
+      .sort((a, b) => a.display_order - b.display_order || a.id - b.id);
+
+    const resolvedColorImages: GalleryImage[] = [];
+    for (const img of colorMatched) {
+      const src = toProxyMediaPath(img.image);
+      if (src) {
+        resolvedColorImages.push({
+          id: `img-${img.id}`,
+          src,
+          alt: img.alt_text || product.name,
+        });
+      }
+    }
+    if (resolvedColorImages.length > 0) {
+      return resolvedColorImages;
+    }
+  }
+
+  const mainSrc = toProxyMediaPath(product.image);
+  if (mainSrc) {
+    return [
+      {
+        id: 'main',
+        src: mainSrc,
+        alt: product.name,
+      },
+    ];
+  }
+
+  const untagged = [...product.images]
+    .filter((img) => img.color === null)
+    .sort((a, b) => a.display_order - b.display_order || a.id - b.id);
+
+  const resolvedUntagged: GalleryImage[] = [];
+  for (const img of untagged) {
+    const src = toProxyMediaPath(img.image);
+    if (src) {
+      resolvedUntagged.push({
+        id: `img-${img.id}`,
+        src,
+        alt: img.alt_text || product.name,
+      });
+    }
+  }
+  return resolvedUntagged;
+}
+
+function isOutOfStock(variant: ProductVariant): boolean {
+  return variant.stock === 0 || !variant.in_stock;
+}
+
+export default function ProductVariantSelector({
+  product,
+}: ProductVariantSelectorProps) {
+  const colors = getUniqueColors(product.variants);
+  const initialColorId =
+    product.current_variant?.color.id ?? colors[0]?.id ?? null;
+
+  const [selectedColorId, setSelectedColorId] = useState<number | null>(
+    initialColorId,
+  );
+  const [selectedSize, setSelectedSize] = useState<string | null>(null);
+  const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
+  const [cartNotice, setCartNotice] = useState<string | null>(null);
+
+  const selectedColor =
+    colors.find((color) => color.id === selectedColorId) ?? null;
+
+  const colorVariants =
+    selectedColorId !== null
+      ? sortSizes(
+          product.variants.filter(
+            (variant) => variant.color.id === selectedColorId,
+          ),
+        )
+      : [];
+
+  const selectedVariant =
+    selectedSize !== null
+      ? (colorVariants.find((variant) => variant.size === selectedSize) ??
+        null)
+      : null;
+
+  const galleryImages = buildGalleryImages(product, selectedColorId);
+  const safeImageIndex =
+    activeImageIndex < galleryImages.length ? activeImageIndex : 0;
+  const currentImage = galleryImages[safeImageIndex] ?? null;
+
+  const hasVariants = product.variants.length > 0;
+  const allOutOfStock =
+    hasVariants && product.variants.every(isOutOfStock);
+  const colorAllOutOfStock =
+    colorVariants.length > 0 && colorVariants.every(isOutOfStock);
+
+  const canAddToCart = Boolean(
+    selectedVariant && !isOutOfStock(selectedVariant),
+  );
+
+  function handleSelectColor(colorId: number) {
+    setSelectedColorId(colorId);
+    setSelectedSize(null);
+    setActiveImageIndex(0);
+    setCartNotice(null);
+  }
+
+  function handleSelectSize(size: string) {
+    setSelectedSize(size);
+    setCartNotice(null);
+  }
+
+  return (
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-12">
+      {/* 左側：商品圖片與縮圖切換 */}
+      <div className="space-y-4">
+        <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-muted">
+          {currentImage ? (
+            <Image
+              src={currentImage.src}
+              alt={currentImage.alt}
+              fill
+              preload
+              sizes="(max-width: 1024px) 100vw, 50vw"
+              className="object-cover"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-sm text-muted-foreground/70">
+              暫無圖片
+            </div>
+          )}
+        </div>
+
+        {galleryImages.length > 1 && (
+          <div
+            aria-label="商品圖片縮圖"
+            className="grid grid-cols-4 gap-3 sm:grid-cols-5"
+          >
+            {galleryImages.map((img, index) => {
+              const isSelected = index === safeImageIndex;
+              return (
+                <button
+                  key={img.id}
+                  type="button"
+                  onClick={() => setActiveImageIndex(index)}
+                  aria-label={`檢視第 ${index + 1} 張商品圖片`}
+                  aria-pressed={isSelected}
+                  className={`relative aspect-square overflow-hidden rounded-xl border bg-muted transition-colors ${
+                    isSelected
+                      ? 'border-primary'
+                      : 'border-border hover:border-input'
+                  }`}
+                >
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    fill
+                    sizes="120px"
+                    className="object-cover"
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* 右側：商品資訊、規格選擇器與加入購物車 */}
+      <div className="flex flex-col space-y-6">
+        <div className="space-y-3">
+          {product.category && (
+            <Link
+              href={`/products?category=${encodeURIComponent(product.category.slug)}`}
+              className="inline-block rounded-full bg-muted/50 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {product.category.name}
+            </Link>
+          )}
+
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            {product.name}
+          </h1>
+
+          <div className="flex flex-wrap items-baseline gap-3">
+            <p className="text-2xl font-bold text-foreground">
+              {formatPrice(
+                selectedVariant ? selectedVariant.price : product.base_price,
+              )}
+            </p>
+            {selectedVariant && (
+              <span className="text-xs text-muted-foreground">
+                SKU：{selectedVariant.sku}
+              </span>
+            )}
+          </div>
+        </div>
+
+        {!hasVariants ? (
+          <div className="rounded-xl border border-border bg-muted/50 p-4 text-sm text-muted-foreground">
+            此商品目前尚未設定顏色與尺寸規格，暫時無法訂購。
+          </div>
+        ) : (
+          <div className="space-y-6">
+            {/* 顏色選擇 */}
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">
+                顏色：
+                <span className="font-semibold text-foreground">
+                  {selectedColor?.name ?? '未選擇'}
+                </span>
+              </p>
+
+              <div className="mt-3 flex flex-wrap gap-2.5">
+                {colors.map((color) => {
+                  const isSelected = color.id === selectedColorId;
+                  return (
+                    <button
+                      key={color.id}
+                      type="button"
+                      onClick={() => handleSelectColor(color.id)}
+                      aria-pressed={isSelected}
+                      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-sm transition-colors ${
+                        isSelected
+                          ? 'border-primary bg-muted font-semibold text-foreground'
+                          : 'border-input bg-surface text-muted-foreground hover:border-primary hover:text-foreground'
+                      }`}
+                    >
+                      <span
+                        className="h-4 w-4 shrink-0 rounded-full border border-input"
+                        style={{ backgroundColor: color.hex_code }}
+                        aria-hidden="true"
+                      />
+                      <span>{color.name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 尺寸選擇 */}
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">
+                尺寸：
+                <span className="font-semibold text-foreground">
+                  {selectedSize ?? '請先選擇尺寸'}
+                </span>
+              </p>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                {colorVariants.map((variant) => {
+                  const outOfStock = isOutOfStock(variant);
+                  const isSelected = variant.size === selectedSize;
+                  return (
+                    <button
+                      key={variant.id}
+                      type="button"
+                      disabled={outOfStock}
+                      onClick={() => handleSelectSize(variant.size)}
+                      aria-pressed={isSelected}
+                      className={`min-w-12 rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${
+                        outOfStock
+                          ? 'cursor-not-allowed border-border bg-muted/50 text-muted-foreground/70 line-through'
+                          : isSelected
+                            ? 'border-primary bg-primary text-primary-foreground'
+                            : 'border-input bg-surface text-foreground hover:border-primary hover:bg-muted'
+                      }`}
+                    >
+                      {variant.size}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="mt-3">
+                {allOutOfStock ? (
+                  <p className="text-sm font-medium text-destructive">
+                    目前全規格皆已售完
+                  </p>
+                ) : colorAllOutOfStock ? (
+                  <p className="text-sm font-medium text-destructive">
+                    此顏色目前全尺碼缺貨，請改選其他顏色
+                  </p>
+                ) : !selectedVariant ? (
+                  <p className="text-sm text-muted-foreground">
+                    請先選擇尺寸以查看庫存與加入購物車
+                  </p>
+                ) : selectedVariant.stock <= 3 ? (
+                  <p className="text-sm font-medium text-destructive">
+                    僅剩 {selectedVariant.stock} 件，欲購從速
+                  </p>
+                ) : (
+                  <p className="text-sm font-medium text-accent">
+                    現貨供應（剩餘 {selectedVariant.stock} 件）
+                  </p>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 加入購物車按鈕（Phase 4 預留） */}
+        <div className="space-y-3">
+          <button
+            type="button"
+            disabled={!canAddToCart}
+            onClick={() => setCartNotice('購物車功能將於 Phase 4 開放')}
+            className={
+              canAddToCart
+                ? 'w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/85'
+                : 'w-full cursor-not-allowed rounded-full border border-border bg-muted/50 px-6 py-3 text-sm font-semibold text-muted-foreground/70'
+            }
+          >
+            {allOutOfStock ? '商品已售完' : '加入購物車'}
+          </button>
+
+          {cartNotice && (
+            <p
+              role="status"
+              className="rounded-xl border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground"
+            >
+              {cartNotice}
+            </p>
+          )}
+        </div>
+
+        {/* 商品說明 */}
+        <div className="border-t border-border pt-6">
+          <h2 className="text-sm font-semibold text-foreground">商品說明</h2>
+          <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+            {product.description?.trim() || '暫無商品詳細說明。'}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -2,6 +2,7 @@ import type {
   ApiResult,
   CategoryNode,
   PaginatedResponse,
+  ProductDetail,
   ProductListItem,
   ProductQueryParams,
 } from '@/types/api';
@@ -112,4 +113,12 @@ export async function fetchProducts(
 
 export async function fetchCategories(): Promise<ApiResult<CategoryNode[]>> {
   return fetchApi<CategoryNode[]>('/api/v1/categories/');
+}
+
+export async function fetchProductDetail(
+  slug: string,
+): Promise<ApiResult<ProductDetail>> {
+  return fetchApi<ProductDetail>(
+    `/api/v1/products/${encodeURIComponent(slug)}/`,
+  );
 }
