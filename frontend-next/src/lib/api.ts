@@ -1,13 +1,18 @@
 import type {
   ApiResult,
+  AuthUserBrief,
   CartMutationResponse,
   CartResponse,
   CategoryNode,
+  LoginPayload,
   PaginatedResponse,
   ProductDetail,
   ProductListItem,
   ProductQueryParams,
+  RegisterPayload,
   StockConflictError,
+  ToggleFavouriteResponse,
+  UserProfile,
 } from '@/types/api';
 
 export const PRODUCTS_PAGE_SIZE = 6;
@@ -128,7 +133,7 @@ export async function fetchProductDetail(
 
 interface SessionRequestOptions {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
-  body?: Record<string, unknown>;
+  body?: unknown;
   signal?: AbortSignal;
 }
 
@@ -150,6 +155,31 @@ function parseStockConflict(body: unknown): StockConflictError | null {
     };
   }
   return null;
+}
+
+function parseFieldErrors(body: unknown): Record<string, string[]> | null {
+  if (!isRecord(body)) {
+    return null;
+  }
+
+  const result: Record<string, string[]> = {};
+  for (const [key, value] of Object.entries(body)) {
+    if (key === 'detail') {
+      continue;
+    }
+    if (Array.isArray(value)) {
+      const messages = value.filter(
+        (item): item is string => typeof item === 'string' && item.length > 0,
+      );
+      if (messages.length > 0) {
+        result[key] = messages;
+      }
+    } else if (typeof value === 'string' && value.length > 0) {
+      result[key] = [value];
+    }
+  }
+
+  return Object.keys(result).length > 0 ? result : null;
 }
 
 function getCsrfTokenFromCookie(): string {
@@ -230,6 +260,8 @@ async function fetchSessionApi<T>(
 
       const conflict =
         res.status === 409 ? parseStockConflict(parsedBody) : null;
+      const fieldErrors =
+        res.status === 400 ? parseFieldErrors(parsedBody) : null;
 
       let error: string;
       if (conflict) {
@@ -239,6 +271,11 @@ async function fetchSessionApi<T>(
         typeof parsedBody.detail === 'string'
       ) {
         error = parsedBody.detail;
+      } else if (fieldErrors) {
+        error =
+          fieldErrors.__all__?.[0] ??
+          fieldErrors.non_field_errors?.[0] ??
+          '請檢查表單欄位輸入內容';
       } else {
         error = `API ${res.status}: ${res.statusText}`;
       }
@@ -248,26 +285,46 @@ async function fetchSessionApi<T>(
         error,
         status: res.status,
         conflict,
+        fieldErrors,
       };
     }
 
     if (res.status === 204) {
-      return { data: null, error: null, status: 204, conflict: null };
+      return {
+        data: null,
+        error: null,
+        status: 204,
+        conflict: null,
+        fieldErrors: null,
+      };
     }
 
     const rawText = await res.text();
     if (!rawText) {
-      return { data: null, error: null, status: res.status, conflict: null };
+      return {
+        data: null,
+        error: null,
+        status: res.status,
+        conflict: null,
+        fieldErrors: null,
+      };
     }
 
     const data = JSON.parse(rawText) as T;
-    return { data, error: null, status: res.status, conflict: null };
+    return {
+      data,
+      error: null,
+      status: res.status,
+      conflict: null,
+      fieldErrors: null,
+    };
   } catch (err) {
     return {
       data: null,
       error: err instanceof Error ? err.message : 'Failed to connect to API',
       status: null,
       conflict: null,
+      fieldErrors: null,
     };
   }
 }
@@ -306,6 +363,51 @@ export async function removeCartItem(
     `/api/v1/cart/items/${encodeURIComponent(String(variantId))}/`,
     {
       method: 'DELETE',
+    },
+  );
+}
+
+export async function fetchProfile(): Promise<ApiResult<UserProfile>> {
+  return fetchSessionApi<UserProfile>('/api/v1/profile/');
+}
+
+export async function loginUser(
+  payload: LoginPayload,
+): Promise<ApiResult<AuthUserBrief>> {
+  return fetchSessionApi<AuthUserBrief>('/api/v1/auth/login/', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function registerUser(
+  payload: RegisterPayload,
+): Promise<ApiResult<AuthUserBrief>> {
+  return fetchSessionApi<AuthUserBrief>('/api/v1/auth/register/', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function logoutUser(): Promise<ApiResult<{ detail: string }>> {
+  return fetchSessionApi<{ detail: string }>('/api/v1/auth/logout/', {
+    method: 'POST',
+  });
+}
+
+export async function fetchFavourites(): Promise<
+  ApiResult<ProductListItem[]>
+> {
+  return fetchSessionApi<ProductListItem[]>('/api/v1/favourites/');
+}
+
+export async function toggleFavourite(
+  productId: number,
+): Promise<ApiResult<ToggleFavouriteResponse>> {
+  return fetchSessionApi<ToggleFavouriteResponse>(
+    `/api/v1/favourites/${encodeURIComponent(String(productId))}/`,
+    {
+      method: 'POST',
     },
   );
 }

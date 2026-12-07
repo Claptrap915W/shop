@@ -119,9 +119,46 @@ export interface StockConflictError {
   requested: number;
 }
 
+export type VipLevel = 'normal' | 'silver' | 'gold' | 'diamond';
+
+export interface UserProfile {
+  id: number;
+  username: string;
+  email: string;
+  phone: string;
+  address: string;
+  points: number;
+  vip_level: VipLevel;
+  vip_level_display: string;
+  favourites_count: number;
+}
+
+export interface AuthUserBrief {
+  id: number;
+  username: string;
+}
+
+export interface LoginPayload {
+  username: string;
+  password: string;
+}
+
+export interface RegisterPayload {
+  username: string;
+  email: string;
+  password1: string;
+  password2: string;
+}
+
+export interface ToggleFavouriteResponse {
+  status: 'added' | 'removed';
+  product_id: number;
+}
+
 export interface ApiResult<T> {
   data: T | null;
   error: string | null;
   status: number | null;
   conflict?: StockConflictError | null;
+  fieldErrors?: Record<string, string[]> | null;
 }

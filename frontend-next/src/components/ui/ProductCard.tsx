@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { FavouriteButton } from '@/components/ui/FavouriteButton';
 import { formatPrice, toProxyMediaPath } from '@/lib/api';
 import type { ProductListItem } from '@/types/api';
 
@@ -16,25 +17,33 @@ export default function ProductCard({
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-shadow hover:shadow-md">
-      <Link
-        href={`/products/${product.slug}`}
-        className="relative block aspect-square w-full overflow-hidden bg-muted"
-      >
-        {imgSrc ? (
-          <Image
-            src={imgSrc}
-            alt={product.name}
-            fill
-            loading={eager ? 'eager' : undefined}
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
+      <div className="relative aspect-square w-full overflow-hidden bg-muted">
+        <Link
+          href={`/products/${product.slug}`}
+          className="relative block h-full w-full"
+        >
+          {imgSrc ? (
+            <Image
+              src={imgSrc}
+              alt={product.name}
+              fill
+              loading={eager ? 'eager' : undefined}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-xs text-muted-foreground/70">
+              暫無圖片
+            </div>
+          )}
+        </Link>
+        <div className="absolute top-3 right-3 z-10">
+          <FavouriteButton
+            productId={product.id}
+            productName={product.name}
           />
-        ) : (
-          <div className="flex h-full items-center justify-center text-xs text-muted-foreground/70">
-            暫無圖片
-          </div>
-        )}
-      </Link>
+        </div>
+      </div>
 
       <div className="flex flex-1 flex-col p-4">
         {product.category && (

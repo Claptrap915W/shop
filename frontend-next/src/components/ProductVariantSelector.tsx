@@ -5,6 +5,7 @@ import { useState } from 'react';
 import ProductGallery, { type GalleryImage } from '@/components/ProductGallery';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { FavouriteButton } from '@/components/ui/FavouriteButton';
 import { useCart } from '@/context/CartContext';
 import { formatPrice, toProxyMediaPath } from '@/lib/api';
 import type {
@@ -341,21 +342,28 @@ export default function ProductVariantSelector({
           </div>
         )}
 
-        {/* 加入購物車按鈕 */}
+        {/* 加入購物車與收藏按鈕 */}
         <div className="space-y-3">
-          <Button
-            type="button"
-            size="lg"
-            disabled={!canAddToCart || isSubmitting}
-            onClick={() => void handleAddToCart()}
-            className="w-full"
-          >
-            {allOutOfStock
-              ? '商品已售完'
-              : isSubmitting
-                ? '處理中...'
-                : '加入購物車'}
-          </Button>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button
+              type="button"
+              size="lg"
+              disabled={!canAddToCart || isSubmitting}
+              onClick={() => void handleAddToCart()}
+              className="flex-1"
+            >
+              {allOutOfStock
+                ? '商品已售完'
+                : isSubmitting
+                  ? '處理中...'
+                  : '加入購物車'}
+            </Button>
+            <FavouriteButton
+              productId={product.id}
+              productName={product.name}
+              showLabel
+            />
+          </div>
 
           {feedback?.type === 'success' && (
             <Alert
