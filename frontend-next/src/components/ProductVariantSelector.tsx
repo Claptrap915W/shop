@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import ProductGallery, { type GalleryImage } from '@/components/ProductGallery';
 import { Alert } from '@/components/ui/Alert';
@@ -118,6 +119,8 @@ function isOutOfStock(variant: ProductVariant): boolean {
 export default function ProductVariantSelector({
   product,
 }: ProductVariantSelectorProps) {
+  const t = useTranslations('ProductVariantSelector');
+  const tCommon = useTranslations('Common');
   const { addItem } = useCart();
   const colors = getUniqueColors(product.variants);
   const initialColorId =
@@ -233,24 +236,22 @@ export default function ProductVariantSelector({
             </p>
             {selectedVariant && (
               <span className="text-xs text-muted-foreground">
-                SKU：{selectedVariant.sku}
+                {tCommon('skuLabel', { sku: selectedVariant.sku })}
               </span>
             )}
           </div>
         </div>
 
         {!hasVariants ? (
-          <Alert variant="info">
-            此商品目前尚未設定顏色與尺寸規格，暫時無法訂購。
-          </Alert>
+          <Alert variant="info">{t('noVariants')}</Alert>
         ) : (
           <div className="space-y-6">
             {/* 顏色選擇 */}
             <div>
               <p className="text-sm font-medium text-muted-foreground">
-                顏色：
+                {t('colorLabel')}
                 <span className="font-semibold text-foreground">
-                  {selectedColor?.name ?? '未選擇'}
+                  {selectedColor?.name ?? t('notSelected')}
                 </span>
               </p>
 
@@ -284,9 +285,9 @@ export default function ProductVariantSelector({
             {/* 尺寸選擇 */}
             <div>
               <p className="text-sm font-medium text-muted-foreground">
-                尺寸：
+                {t('sizeLabel')}
                 <span className="font-semibold text-foreground">
-                  {selectedSize ?? '請先選擇尺寸'}
+                  {selectedSize ?? t('selectSizePlaceholder')}
                 </span>
               </p>
 
@@ -318,23 +319,23 @@ export default function ProductVariantSelector({
               <div className="mt-3">
                 {allOutOfStock ? (
                   <p className="text-sm font-medium text-destructive">
-                    目前全規格皆已售完
+                    {t('allOutOfStock')}
                   </p>
                 ) : colorAllOutOfStock ? (
                   <p className="text-sm font-medium text-destructive">
-                    此顏色目前全尺碼缺貨，請改選其他顏色
+                    {t('colorOutOfStock')}
                   </p>
                 ) : !selectedVariant ? (
                   <p className="text-sm text-muted-foreground">
-                    請先選擇尺寸以查看庫存與加入購物車
+                    {t('selectSizeHint')}
                   </p>
                 ) : selectedVariant.stock <= 3 ? (
                   <p className="text-sm font-medium text-destructive">
-                    僅剩 {selectedVariant.stock} 件，欲購從速
+                    {t('lowStock', { stock: selectedVariant.stock })}
                   </p>
                 ) : (
                   <p className="text-sm font-medium text-accent">
-                    現貨供應（剩餘 {selectedVariant.stock} 件）
+                    {t('inStock', { stock: selectedVariant.stock })}
                   </p>
                 )}
               </div>
@@ -353,10 +354,10 @@ export default function ProductVariantSelector({
               className="flex-1"
             >
               {allOutOfStock
-                ? '商品已售完'
+                ? t('soldOutButton')
                 : isSubmitting
-                  ? '處理中...'
-                  : '加入購物車'}
+                  ? t('addingButton')
+                  : t('addToCartButton')}
             </Button>
             <FavouriteButton
               productId={product.id}
@@ -370,12 +371,12 @@ export default function ProductVariantSelector({
               variant="success"
               className="flex flex-wrap items-center justify-between gap-3"
             >
-              <span className="font-medium">已加入購物車</span>
+              <span className="font-medium">{t('addedSuccess')}</span>
               <Link
                 href="/cart"
                 className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
               >
-                前往購物車 →
+                {t('goToCartArrow')}
               </Link>
             </Alert>
           )}
@@ -383,27 +384,29 @@ export default function ProductVariantSelector({
           {feedback?.type === 'conflict' && (
             <Alert className="flex flex-wrap items-center justify-between gap-2 font-medium">
               <span>
-                庫存僅剩 {feedback.available} 件（購物車內數量已達庫存上限）
+                {t('stockConflict', { available: feedback.available })}
               </span>
               <Link
                 href="/cart"
                 className="shrink-0 underline underline-offset-4"
               >
-                前往購物車
+                {t('goToCart')}
               </Link>
             </Alert>
           )}
 
           {feedback?.type === 'error' && (
-            <Alert>加入購物車失敗（{feedback.message}）</Alert>
+            <Alert>{t('addFailed', { message: feedback.message })}</Alert>
           )}
         </div>
 
         {/* 商品說明 */}
         <div className="border-t border-border pt-6">
-          <h2 className="text-sm font-semibold text-foreground">商品說明</h2>
+          <h2 className="text-sm font-semibold text-foreground">
+            {t('descriptionHeading')}
+          </h2>
           <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-            {product.description?.trim() || '暫無商品詳細說明。'}
+            {product.description?.trim() || t('noDescription')}
           </p>
         </div>
       </div>

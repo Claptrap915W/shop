@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState, type SubmitEvent } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -17,6 +18,35 @@ import type {
 } from '@/types/api';
 
 type CheckoutField = keyof CheckoutPayload;
+
+type CheckoutValidationCode =
+  | 'fullNameRequired'
+  | 'fullNameTooLong'
+  | 'emailRequired'
+  | 'emailInvalid'
+  | 'phoneRequired'
+  | 'phoneTooLong'
+  | 'addressRequired'
+  | 'cardNumberInvalid'
+  | 'cardExpiryFormat'
+  | 'cardExpired'
+  | 'cardCvcInvalid';
+
+type CheckoutFieldError =
+  | { kind: 'validation'; code: CheckoutValidationCode }
+  | { kind: 'backend'; messages: string[] };
+
+type CheckoutFormErrorState =
+  | { kind: 'fixFields' }
+  | { kind: 'stockInsufficient' }
+  | { kind: 'emptyCart' }
+  | { kind: 'cardDeclined' }
+  | { kind: 'cardExpiryOrCvc' }
+  | { kind: 'invalidCardNumber' }
+  | { kind: 'checkFields' }
+  | { kind: 'extra'; messages: string[] }
+  | { kind: 'createFailed'; detail: string | null }
+  | null;
 
 const KNOWN_FIELDS = new Set<string>([
   'full_name',
@@ -33,16 +63,6 @@ const CARD_DIGITS_PATTERN = /^\d{13,19}$/;
 const EXPIRY_PATTERN = /^(0[1-9]|1[0-2])\/(\d{2})$/;
 const CVC_PATTERN = /^\d{3,4}$/;
 
-function translateBackendFieldMessage(message: string): string {
-  if (message === 'Payment was declined by issuer.') {
-    return '發卡銀行拒絕此筆交易，請更換其他信用卡。';
-  }
-  if (message === 'Invalid card number.') {
-    return '信用卡卡號格式不正確，請輸入 13 至 19 位數字卡號。';
-  }
-  return message;
-}
-
 function isCardExpired(expiry: string): boolean {
   const match = EXPIRY_PATTERN.exec(expiry);
   if (!match) return false;
@@ -54,49 +74,49 @@ function isCardExpired(expiry: string): boolean {
 
 function validateCheckoutForm(
   form: CheckoutPayload,
-): Partial<Record<CheckoutField, string>> {
-  const errors: Partial<Record<CheckoutField, string>> = {};
+): Partial<Record<CheckoutField, CheckoutFieldError>> {
+  const errors: Partial<Record<CheckoutField, CheckoutFieldError>> = {};
 
   const fullName = form.full_name.trim();
   if (!fullName) {
-    errors.full_name = '請填寫收件人姓名。';
+    errors.full_name = { kind: 'validation', code: 'fullNameRequired' };
   } else if (fullName.length > 150) {
-    errors.full_name = '收件人姓名不可超過 150 字。';
+    errors.full_name = { kind: 'validation', code: 'fullNameTooLong' };
   }
 
   const email = form.email.trim();
   if (!email) {
-    errors.email = '請填寫電子郵件。';
+    errors.email = { kind: 'validation', code: 'emailRequired' };
   } else if (!EMAIL_PATTERN.test(email)) {
-    errors.email = '請輸入正確的電子郵件格式。';
+    errors.email = { kind: 'validation', code: 'emailInvalid' };
   }
 
   const phone = form.phone.trim();
   if (!phone) {
-    errors.phone = '請填寫聯絡電話。';
+    errors.phone = { kind: 'validation', code: 'phoneRequired' };
   } else if (phone.length > 20) {
-    errors.phone = '聯絡電話不可超過 20 字。';
+    errors.phone = { kind: 'validation', code: 'phoneTooLong' };
   }
 
   if (!form.address.trim()) {
-    errors.address = '請填寫收件地址。';
+    errors.address = { kind: 'validation', code: 'addressRequired' };
   }
 
   const cardDigits = form.card_number.replace(/\s+/g, '');
   if (!CARD_DIGITS_PATTERN.test(cardDigits)) {
-    errors.card_number = '請輸入 13 至 19 位數字信用卡卡號。';
+    errors.card_number = { kind: 'validation', code: 'cardNumberInvalid' };
   }
 
   const expiry = form.card_expiry.trim();
   if (!EXPIRY_PATTERN.test(expiry)) {
-    errors.card_expiry = '有效期限格式需為 MM/YY（例如 12/28）。';
+    errors.card_expiry = { kind: 'validation', code: 'cardExpiryFormat' };
   } else if (isCardExpired(expiry)) {
-    errors.card_expiry = '此信用卡已過期，請更換有效卡片。';
+    errors.card_expiry = { kind: 'validation', code: 'cardExpired' };
   }
 
   const cvc = form.card_cvc.trim();
   if (!CVC_PATTERN.test(cvc)) {
-    errors.card_cvc = '安全碼（CVC）需為 3 至 4 位數字。';
+    errors.card_cvc = { kind: 'validation', code: 'cardCvcInvalid' };
   }
 
   return errors;
@@ -114,10 +134,10 @@ function formatExpiryInput(nextRaw: string, prevValue: string): string {
   return cleaned;
 }
 
-function CheckoutSkeleton() {
+function CheckoutSkeleton({ ariaLabel }: { ariaLabel: string }) {
   return (
     <div
-      aria-label="載入結帳資訊中"
+      aria-label={ariaLabel}
       className="mt-8 grid animate-pulse grid-cols-1 gap-8 lg:grid-cols-[1fr_360px]"
     >
       <div className="space-y-6">
@@ -163,6 +183,9 @@ function CheckoutFormSection({
   onOrderCreated,
   onCartRefreshNeeded,
 }: CheckoutFormSectionProps) {
+  const t = useTranslations('Checkout');
+  const tCommon = useTranslations('Common');
+
   const [form, setForm] = useState<CheckoutPayload>(() => ({
     full_name: user.username,
     email: user.email,
@@ -174,13 +197,66 @@ function CheckoutFormSection({
   }));
 
   const [fieldErrors, setFieldErrors] = useState<
-    Partial<Record<CheckoutField, string>>
+    Partial<Record<CheckoutField, CheckoutFieldError>>
   >({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<CheckoutFormErrorState>(null);
   const [stockIssues, setStockIssues] = useState<CheckoutStockIssue[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const estimatedPoints = Math.max(0, Math.floor(Number(cart.total_price) || 0));
+
+  function translateBackendMessage(message: string): string {
+    if (message === 'Payment was declined by issuer.') {
+      return t('errors.backendDeclined');
+    }
+    if (message === 'Invalid card number.') {
+      return t('errors.invalidCardNumber');
+    }
+    if (message === 'CVC 格式錯誤,需為 3-4 碼數字') {
+      return t('validation.cardCvcInvalid');
+    }
+    if (message === '格式需為 MM/YY，例如 09/28。') {
+      return t('validation.cardExpiryFormat');
+    }
+    if (message === '這張卡已過期。') {
+      return t('validation.cardExpired');
+    }
+    return message;
+  }
+
+  function renderFieldError(error: CheckoutFieldError | undefined): string | null {
+    if (!error) return null;
+    if (error.kind === 'validation') {
+      return t(`validation.${error.code}`);
+    }
+    return error.messages.map(translateBackendMessage).join(' ');
+  }
+
+  function renderFormError(error: CheckoutFormErrorState): string | null {
+    if (!error) return null;
+    switch (error.kind) {
+      case 'fixFields':
+        return t('errors.fixFields');
+      case 'stockInsufficient':
+        return t('errors.stockInsufficient');
+      case 'emptyCart':
+        return t('errors.emptyCart');
+      case 'cardDeclined':
+        return t('errors.cardDeclined');
+      case 'cardExpiryOrCvc':
+        return t('errors.cardExpiryOrCvc');
+      case 'invalidCardNumber':
+        return t('errors.invalidCardNumber');
+      case 'checkFields':
+        return t('errors.checkFields');
+      case 'extra':
+        return error.messages.map(translateBackendMessage).join(' ');
+      case 'createFailed':
+        return t('errors.createFailed', {
+          detail: error.detail ?? tCommon('tryAgainLater'),
+        });
+    }
+  }
 
   function updateField(field: CheckoutField, value: string) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -200,7 +276,7 @@ function CheckoutFormSection({
     if (Object.keys(clientErrors).length > 0) {
       setFieldErrors(clientErrors);
       setStockIssues([]);
-      setFormError('請先修正表單中標示的欄位內容後再送出。');
+      setFormError({ kind: 'fixFields' });
       return;
     }
 
@@ -230,56 +306,83 @@ function CheckoutFormSection({
 
     if (result.status === 409) {
       setStockIssues(result.stockItems ?? []);
-      setFormError(
-        result.error ?? '部分商品庫存不足，請先返回購物車調整數量後再試。',
-      );
+      setFormError({ kind: 'stockInsufficient' });
       return;
     }
 
     if (result.status === 400) {
       if (result.error === 'Cart is empty') {
         await onCartRefreshNeeded();
-        setFormError('你的購物車目前是空的，無法建立訂單。');
+        setFormError({ kind: 'emptyCart' });
         return;
       }
 
       if (result.fieldErrors) {
-        const nextFieldErrors: Partial<Record<CheckoutField, string>> = {};
+        const nextFieldErrors: Partial<
+          Record<CheckoutField, CheckoutFieldError>
+        > = {};
         const extraMessages: string[] = [];
 
         for (const [key, messages] of Object.entries(result.fieldErrors)) {
-          const translated = messages
-            .map(translateBackendFieldMessage)
-            .join(' ');
           if (KNOWN_FIELDS.has(key)) {
-            nextFieldErrors[key as CheckoutField] = translated;
+            nextFieldErrors[key as CheckoutField] = {
+              kind: 'backend',
+              messages,
+            };
           } else {
-            extraMessages.push(translated);
+            extraMessages.push(...messages);
           }
         }
 
         setFieldErrors(nextFieldErrors);
 
         if (result.reason === 'card_declined') {
-          setFormError(
-            result.error ??
-              '信用卡交易遭發卡銀行拒絕，購物車商品已為你保留，請更換其他卡號後再試。',
-          );
+          if (
+            result.fieldErrors.card_expiry?.length ||
+            result.fieldErrors.card_cvc?.length
+          ) {
+            setFormError({ kind: 'cardExpiryOrCvc' });
+          } else {
+            setFormError({ kind: 'cardDeclined' });
+          }
+          return;
+        }
+
+        if (result.reason === 'invalid_card_number') {
+          setFormError({ kind: 'invalidCardNumber' });
           return;
         }
 
         if (extraMessages.length > 0) {
-          setFormError(extraMessages.join(' '));
+          setFormError({ kind: 'extra', messages: extraMessages });
           return;
         }
       }
 
-      setFormError(result.error ?? '請檢查表單欄位輸入內容後再試。');
+      if (result.reason === 'card_declined') {
+        setFormError({ kind: 'cardDeclined' });
+        return;
+      }
+      if (result.reason === 'invalid_card_number') {
+        setFormError({ kind: 'invalidCardNumber' });
+        return;
+      }
+
+      setFormError({ kind: 'checkFields' });
       return;
     }
 
-    setFormError(`建立訂單失敗（${result.error ?? '請稍後再試'}）`);
+    setFormError({ kind: 'createFailed', detail: result.error });
   }
+
+  const renderedFormError = renderFormError(formError);
+  const fullNameError = renderFieldError(fieldErrors.full_name);
+  const emailError = renderFieldError(fieldErrors.email);
+  const phoneError = renderFieldError(fieldErrors.phone);
+  const addressError = renderFieldError(fieldErrors.address);
+  const cardNumberError = renderFieldError(fieldErrors.card_number);
+  const cardExpiryError = renderFieldError(fieldErrors.card_expiry);
+  const cardCvcError = renderFieldError(fieldErrors.card_cvc);
 
   return (
     <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
@@ -288,22 +391,25 @@ function CheckoutFormSection({
         noValidate
         className="space-y-6"
       >
-        {formError && (
+        {renderedFormError && (
           <Alert variant="error" className="space-y-3">
-            <p className="font-medium">{formError}</p>
+            <p className="font-medium">{renderedFormError}</p>
             {stockIssues.length > 0 && (
               <>
                 <ul className="list-disc space-y-1 pl-5 text-xs">
                   {stockIssues.map((issue) => (
                     <li key={`${issue.product}-${issue.available}`}>
-                      {issue.product}：欲購 {issue.requested} 件，目前庫存僅剩{' '}
-                      {issue.available} 件
+                      {t('stockIssueLine', {
+                        product: issue.product,
+                        requested: issue.requested,
+                        available: issue.available,
+                      })}
                     </li>
                   ))}
                 </ul>
                 <div>
                   <ButtonLink href="/cart" variant="secondary" size="sm">
-                    返回購物車調整數量
+                    {t('adjustCartButton')}
                   </ButtonLink>
                 </div>
               </>
@@ -313,13 +419,15 @@ function CheckoutFormSection({
 
         {/* 收件資訊卡片 */}
         <section
-          aria-label="收件資訊"
+          aria-label={t('shipping.sectionAria')}
           className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
         >
           <div className="border-b border-border pb-4">
-            <h2 className="text-lg font-bold text-foreground">收件資訊</h2>
+            <h2 className="text-lg font-bold text-foreground">
+              {t('shipping.heading')}
+            </h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              已為你自動預填會員資料，下單後將作為本筆訂單的收件快照保存。
+              {t('shipping.subtitle')}
             </p>
           </div>
 
@@ -329,7 +437,7 @@ function CheckoutFormSection({
                 htmlFor="checkout-full-name"
                 className="block text-sm font-medium text-foreground"
               >
-                收件人姓名
+                {t('shipping.fullNameLabel')}
               </label>
               <input
                 id="checkout-full-name"
@@ -339,16 +447,16 @@ function CheckoutFormSection({
                 maxLength={150}
                 required
                 value={form.full_name}
-                aria-invalid={Boolean(fieldErrors.full_name)}
+                aria-invalid={Boolean(fullNameError)}
                 onChange={(e) => updateField('full_name', e.target.value)}
-                placeholder="請輸入收件人姓名"
+                placeholder={t('shipping.fullNamePlaceholder')}
                 className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
-                  fieldErrors.full_name ? 'border-destructive' : 'border-input'
+                  fullNameError ? 'border-destructive' : 'border-input'
                 }`}
               />
-              {fieldErrors.full_name && (
+              {fullNameError && (
                 <p className="mt-1.5 text-xs font-medium text-destructive">
-                  {fieldErrors.full_name}
+                  {fullNameError}
                 </p>
               )}
             </div>
@@ -358,7 +466,7 @@ function CheckoutFormSection({
                 htmlFor="checkout-email"
                 className="block text-sm font-medium text-foreground"
               >
-                電子郵件（Email）
+                {t('shipping.emailLabel')}
               </label>
               <input
                 id="checkout-email"
@@ -367,16 +475,16 @@ function CheckoutFormSection({
                 autoComplete="email"
                 required
                 value={form.email}
-                aria-invalid={Boolean(fieldErrors.email)}
+                aria-invalid={Boolean(emailError)}
                 onChange={(e) => updateField('email', e.target.value)}
-                placeholder="you@example.com"
+                placeholder={t('shipping.emailPlaceholder')}
                 className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
-                  fieldErrors.email ? 'border-destructive' : 'border-input'
+                  emailError ? 'border-destructive' : 'border-input'
                 }`}
               />
-              {fieldErrors.email && (
+              {emailError && (
                 <p className="mt-1.5 text-xs font-medium text-destructive">
-                  {fieldErrors.email}
+                  {emailError}
                 </p>
               )}
             </div>
@@ -386,7 +494,7 @@ function CheckoutFormSection({
                 htmlFor="checkout-phone"
                 className="block text-sm font-medium text-foreground"
               >
-                聯絡電話
+                {t('shipping.phoneLabel')}
               </label>
               <input
                 id="checkout-phone"
@@ -396,16 +504,16 @@ function CheckoutFormSection({
                 maxLength={20}
                 required
                 value={form.phone}
-                aria-invalid={Boolean(fieldErrors.phone)}
+                aria-invalid={Boolean(phoneError)}
                 onChange={(e) => updateField('phone', e.target.value)}
-                placeholder="例如 9123 4567 或 0912345678"
+                placeholder={t('shipping.phonePlaceholder')}
                 className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
-                  fieldErrors.phone ? 'border-destructive' : 'border-input'
+                  phoneError ? 'border-destructive' : 'border-input'
                 }`}
               />
-              {fieldErrors.phone && (
+              {phoneError && (
                 <p className="mt-1.5 text-xs font-medium text-destructive">
-                  {fieldErrors.phone}
+                  {phoneError}
                 </p>
               )}
             </div>
@@ -415,7 +523,7 @@ function CheckoutFormSection({
                 htmlFor="checkout-address"
                 className="block text-sm font-medium text-foreground"
               >
-                收件地址
+                {t('shipping.addressLabel')}
               </label>
               <textarea
                 id="checkout-address"
@@ -424,16 +532,16 @@ function CheckoutFormSection({
                 autoComplete="street-address"
                 required
                 value={form.address}
-                aria-invalid={Boolean(fieldErrors.address)}
+                aria-invalid={Boolean(addressError)}
                 onChange={(e) => updateField('address', e.target.value)}
-                placeholder="請輸入完整收件地址"
+                placeholder={t('shipping.addressPlaceholder')}
                 className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
-                  fieldErrors.address ? 'border-destructive' : 'border-input'
+                  addressError ? 'border-destructive' : 'border-input'
                 }`}
               />
-              {fieldErrors.address && (
+              {addressError && (
                 <p className="mt-1.5 text-xs font-medium text-destructive">
-                  {fieldErrors.address}
+                  {addressError}
                 </p>
               )}
             </div>
@@ -442,13 +550,15 @@ function CheckoutFormSection({
 
         {/* 模擬信用卡付款卡片 */}
         <section
-          aria-label="付款資訊"
+          aria-label={t('payment.sectionAria')}
           className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
         >
           <div className="border-b border-border pb-4">
-            <h2 className="text-lg font-bold text-foreground">信用卡付款</h2>
+            <h2 className="text-lg font-bold text-foreground">
+              {t('payment.heading')}
+            </h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              模擬付款環境，系統僅記錄卡號末四碼，不會儲存完整卡號或安全碼。
+              {t('payment.subtitle')}
             </p>
           </div>
 
@@ -458,7 +568,7 @@ function CheckoutFormSection({
                 htmlFor="checkout-card-number"
                 className="block text-sm font-medium text-foreground"
               >
-                信用卡卡號
+                {t('payment.cardNumberLabel')}
               </label>
               <input
                 id="checkout-card-number"
@@ -469,23 +579,21 @@ function CheckoutFormSection({
                 maxLength={23}
                 required
                 value={form.card_number}
-                aria-invalid={Boolean(fieldErrors.card_number)}
+                aria-invalid={Boolean(cardNumberError)}
                 onChange={(e) =>
                   updateField(
                     'card_number',
                     e.target.value.replace(/[^\d\s]/g, ''),
                   )
                 }
-                placeholder="4111 1111 1111 1111"
+                placeholder={t('payment.cardNumberPlaceholder')}
                 className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
-                  fieldErrors.card_number
-                    ? 'border-destructive'
-                    : 'border-input'
+                  cardNumberError ? 'border-destructive' : 'border-input'
                 }`}
               />
-              {fieldErrors.card_number && (
+              {cardNumberError && (
                 <p className="mt-1.5 text-xs font-medium text-destructive">
-                  {fieldErrors.card_number}
+                  {cardNumberError}
                 </p>
               )}
             </div>
@@ -495,7 +603,7 @@ function CheckoutFormSection({
                 htmlFor="checkout-card-expiry"
                 className="block text-sm font-medium text-foreground"
               >
-                有效期限（MM/YY）
+                {t('payment.cardExpiryLabel')}
               </label>
               <input
                 id="checkout-card-expiry"
@@ -506,23 +614,21 @@ function CheckoutFormSection({
                 maxLength={5}
                 required
                 value={form.card_expiry}
-                aria-invalid={Boolean(fieldErrors.card_expiry)}
+                aria-invalid={Boolean(cardExpiryError)}
                 onChange={(e) =>
                   updateField(
                     'card_expiry',
                     formatExpiryInput(e.target.value, form.card_expiry),
                   )
                 }
-                placeholder="12/28"
+                placeholder={t('payment.cardExpiryPlaceholder')}
                 className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
-                  fieldErrors.card_expiry
-                    ? 'border-destructive'
-                    : 'border-input'
+                  cardExpiryError ? 'border-destructive' : 'border-input'
                 }`}
               />
-              {fieldErrors.card_expiry && (
+              {cardExpiryError && (
                 <p className="mt-1.5 text-xs font-medium text-destructive">
-                  {fieldErrors.card_expiry}
+                  {cardExpiryError}
                 </p>
               )}
             </div>
@@ -532,7 +638,7 @@ function CheckoutFormSection({
                 htmlFor="checkout-card-cvc"
                 className="block text-sm font-medium text-foreground"
               >
-                安全碼（CVC）
+                {t('payment.cardCvcLabel')}
               </label>
               <input
                 id="checkout-card-cvc"
@@ -543,27 +649,32 @@ function CheckoutFormSection({
                 maxLength={4}
                 required
                 value={form.card_cvc}
-                aria-invalid={Boolean(fieldErrors.card_cvc)}
+                aria-invalid={Boolean(cardCvcError)}
                 onChange={(e) =>
                   updateField('card_cvc', e.target.value.replace(/\D/g, ''))
                 }
-                placeholder="123"
+                placeholder={t('payment.cardCvcPlaceholder')}
                 className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
-                  fieldErrors.card_cvc ? 'border-destructive' : 'border-input'
+                  cardCvcError ? 'border-destructive' : 'border-input'
                 }`}
               />
-              {fieldErrors.card_cvc && (
+              {cardCvcError && (
                 <p className="mt-1.5 text-xs font-medium text-destructive">
-                  {fieldErrors.card_cvc}
+                  {cardCvcError}
                 </p>
               )}
             </div>
           </div>
 
           <Alert variant="info" size="sm" className="mt-5 leading-relaxed">
-            測試提示：輸入任意未過期卡號（例：<span className="font-mono">4111 1111 1111 1111</span>）即可模擬付款成功；輸入末四碼為{' '}
-            <span className="font-mono font-semibold text-foreground">0002</span>（例：
-            <span className="font-mono">4111 1111 1111 0002</span>）可測試發卡行拒付並保留購物車。
+            {t.rich('payment.testCardHint', {
+              code: (chunks) => <span className="font-mono">{chunks}</span>,
+              strongCode: (chunks) => (
+                <span className="font-mono font-semibold text-foreground">
+                  {chunks}
+                </span>
+              ),
+            })}
           </Alert>
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -571,7 +682,7 @@ function CheckoutFormSection({
               href="/cart"
               className="text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
             >
-              ← 返回購物車修改
+              {t('payment.backToCartEdit')}
             </Link>
             <Button
               type="submit"
@@ -579,7 +690,7 @@ function CheckoutFormSection({
               disabled={isSubmitting}
               className="w-full sm:w-auto sm:min-w-44"
             >
-              {isSubmitting ? '處理付款中...' : '確認並付款'}
+              {isSubmitting ? t('payment.submitting') : t('payment.submit')}
             </Button>
           </div>
         </section>
@@ -587,13 +698,15 @@ function CheckoutFormSection({
 
       {/* 右側：訂單商品摘要 */}
       <aside
-        aria-label="結帳訂單摘要"
+        aria-label={t('summary.asideAria')}
         className="space-y-5 rounded-2xl border border-border bg-surface p-6 shadow-sm lg:sticky lg:top-24"
       >
         <div className="flex items-baseline justify-between border-b border-border pb-4">
-          <h2 className="text-lg font-bold text-foreground">訂單摘要</h2>
+          <h2 className="text-lg font-bold text-foreground">
+            {t('summary.heading')}
+          </h2>
           <span className="text-xs font-medium text-muted-foreground">
-            共 {cart.total_quantity} 件
+            {t('summary.itemCount', { count: cart.total_quantity })}
           </span>
         </div>
 
@@ -613,7 +726,7 @@ function CheckoutFormSection({
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center text-xs text-muted-foreground/70">
-                      無圖
+                      {tCommon('noImageShort')}
                     </div>
                   )}
                 </div>
@@ -622,7 +735,7 @@ function CheckoutFormSection({
                     {item.product_name}
                   </p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {item.color?.name ?? '單一顏色'} ／ {item.size} ×{' '}
+                    {item.color?.name ?? tCommon('singleColor')} / {item.size} ×{' '}
                     {item.quantity}
                   </p>
                 </div>
@@ -636,17 +749,27 @@ function CheckoutFormSection({
 
         <dl className="space-y-2.5 border-t border-border pt-4 text-sm">
           <div className="flex items-center justify-between">
-            <dt className="text-muted-foreground">運費</dt>
-            <dd className="font-medium text-accent">免運費</dd>
+            <dt className="text-muted-foreground">
+              {t('summary.shippingFeeLabel')}
+            </dt>
+            <dd className="font-medium text-accent">
+              {t('summary.freeShipping')}
+            </dd>
           </div>
           <div className="flex items-center justify-between">
-            <dt className="text-muted-foreground">預計獲得會員積分</dt>
+            <dt className="text-muted-foreground">
+              {t('summary.estimatedPointsLabel')}
+            </dt>
             <dd className="font-medium text-accent">
-              +{estimatedPoints.toLocaleString('en-HK')} 積分
+              {t('summary.estimatedPointsValue', {
+                points: estimatedPoints.toLocaleString('en-HK'),
+              })}
             </dd>
           </div>
           <div className="flex items-baseline justify-between border-t border-border pt-3">
-            <dt className="font-semibold text-foreground">應付總額</dt>
+            <dt className="font-semibold text-foreground">
+              {t('summary.totalDueLabel')}
+            </dt>
             <dd className="text-xl font-bold text-foreground">
               {formatPrice(cart.total_price)}
             </dd>
@@ -658,6 +781,8 @@ function CheckoutFormSection({
 }
 
 export default function CheckoutView() {
+  const t = useTranslations('Checkout');
+  const tCommon = useTranslations('Common');
   const { user, refreshProfile } = useAuth();
   const {
     cart,
@@ -688,66 +813,66 @@ export default function CheckoutView() {
     <>
       <header className="border-b border-border pb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Checkout
+          {t('eyebrow')}
         </p>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            結帳付款
+            {t('heading')}
           </h1>
           <Link
             href="/cart"
             className="text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
           >
-            返回購物車
+            {t('backToCart')}
           </Link>
         </div>
       </header>
 
       {completedOrderNo ? (
         <section
-          aria-label="訂單建立成功"
+          aria-label={t('successAria')}
           className="mt-8 rounded-2xl border border-border bg-surface px-6 py-16 text-center shadow-sm"
         >
-          <p className="text-sm font-semibold text-accent">付款成功</p>
+          <p className="text-sm font-semibold text-accent">
+            {t('paymentSuccess')}
+          </p>
           <h2 className="mt-2 text-xl font-bold text-foreground">
-            訂單 {completedOrderNo} 已建立
+            {t('orderCreatedTitle', { orderNo: completedOrderNo })}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            正在為你前往訂單詳情頁面並同步會員積分...
+            {t('redirectingHint')}
           </p>
         </section>
       ) : isCartLoading ? (
-        <CheckoutSkeleton />
+        <CheckoutSkeleton ariaLabel={t('skeletonAria')} />
       ) : !cart && cartError ? (
         <div className="mt-8 space-y-4">
-          <Alert>
-            無法取得購物車內容（{cartError}），請確認後端 API 服務是否已啟動。
-          </Alert>
+          <Alert>{t('cartLoadError', { error: cartError })}</Alert>
           <Button
             type="button"
             variant="secondary"
             onClick={() => void refreshCart()}
           >
-            重新整理
+            {tCommon('retry')}
           </Button>
         </div>
       ) : items.length === 0 ? (
         <section
-          aria-label="空購物車提示"
+          aria-label={t('emptyAria')}
           className="mt-8 rounded-2xl border border-dashed border-border bg-muted/50 px-6 py-16 text-center"
         >
           <h2 className="text-lg font-semibold text-foreground">
-            你的購物車目前是空的
+            {t('emptyTitle')}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            請先將想購買的商品加入購物車，再回來完成結帳付款。
+            {t('emptyDescription')}
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <ButtonLink href="/products" size="lg">
-              去逛逛
+              {tCommon('startShopping')}
             </ButtonLink>
             <ButtonLink href="/orders" variant="secondary" size="lg">
-              查看歷史訂單
+              {t('viewOrders')}
             </ButtonLink>
           </div>
         </section>

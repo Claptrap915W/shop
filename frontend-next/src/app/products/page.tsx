@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import ProductFilters from '@/components/ProductFilters';
 import { Alert } from '@/components/ui/Alert';
 import { ButtonLink } from '@/components/ui/Button';
@@ -15,10 +16,13 @@ import type { CategoryNode } from '@/types/api';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: '全部商品',
-  description: '依分類、關鍵字、價格區間探索 NOVA Shop 全部上架服飾商品。',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Metadata');
+  return {
+    title: t('productsTitle'),
+    description: t('productsDescription'),
+  };
+}
 
 type SearchParamValue = string | string[] | undefined;
 
@@ -64,7 +68,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const max = getSingleParam(resolvedParams.max);
   const page = parsePageParam(resolvedParams.page);
 
-  const [categoriesResult, productsResult] = await Promise.all([
+  const [t, categoriesResult, productsResult] = await Promise.all([
+    getTranslations('ProductsPage'),
     fetchCategories(),
     fetchProducts({ category, q, min, max, page }),
   ]);
@@ -81,25 +86,25 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const filterChips: { label: string; href: string }[] = [];
   if (category) {
     filterChips.push({
-      label: `分類：${activeCategoryName ?? category}`,
+      label: t('chipCategory', { name: activeCategoryName ?? category }),
       href: toProductsHref({ q, min, max, page: 1 }),
     });
   }
   if (q) {
     filterChips.push({
-      label: `關鍵字：${q}`,
+      label: t('chipKeyword', { q }),
       href: toProductsHref({ category, min, max, page: 1 }),
     });
   }
   if (min) {
     filterChips.push({
-      label: `最低 HK$ ${min}`,
+      label: t('chipMin', { min }),
       href: toProductsHref({ category, q, max, page: 1 }),
     });
   }
   if (max) {
     filterChips.push({
-      label: `最高 HK$ ${max}`,
+      label: t('chipMax', { max }),
       href: toProductsHref({ category, q, min, page: 1 }),
     });
   }
@@ -108,14 +113,14 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
       <header className="border-b border-border pb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Catalog
+          {t('eyebrow')}
         </p>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            {activeCategoryName ? activeCategoryName : '全部商品'}
+            {activeCategoryName ? activeCategoryName : t('allProducts')}
           </h1>
           <span className="text-sm font-medium text-muted-foreground">
-            共 {totalCount} 件商品
+            {t('totalCount', { count: totalCount })}
           </span>
         </div>
       </header>
@@ -130,7 +135,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           initialMax={max}
         />
 
-        <section aria-label="商品搜尋結果">
+        <section aria-label={t('resultsAria')}>
           {hasAnyFilter && (
             <div className="mb-6 flex flex-wrap items-center gap-2">
               {filterChips.map((chip) => (
@@ -149,30 +154,30 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 href="/products"
                 className="text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
               >
-                重設條件
+                {t('resetFilters')}
               </Link>
             </div>
           )}
 
           {hasApiError && (
             <Alert>
-              無法取得商品清單（{productsResult.error}），請確認後端 API 服務是否已啟動。
+              {t('loadError', { error: productsResult.error ?? '' })}
             </Alert>
           )}
 
           {isNotFound && (
             <div className="rounded-2xl border border-dashed border-border bg-muted/50 px-6 py-14 text-center">
               <p className="text-base font-semibold text-foreground">
-                頁碼超出範圍
+                {t('pageOutOfRangeTitle')}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
-                目前條件下找不到此頁內容，請回到第 1 頁重新瀏覽。
+                {t('pageOutOfRangeDescription')}
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <ButtonLink
                   href={toProductsHref({ category, q, min, max, page: 1 })}
                 >
-                  回到第 1 頁
+                  {t('backToPageOne')}
                 </ButtonLink>
               </div>
             </div>
@@ -181,13 +186,13 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
           {!hasApiError && !isNotFound && products.length === 0 && (
             <div className="rounded-2xl border border-dashed border-border bg-muted/50 px-6 py-14 text-center">
               <p className="text-base font-semibold text-foreground">
-                找不到符合條件的商品
+                {t('emptyTitle')}
               </p>
               <p className="mt-2 text-sm text-muted-foreground">
-                請嘗試更換關鍵字、放寬價格區間，或回到全部商品重新瀏覽。
+                {t('emptyDescription')}
               </p>
               <div className="mt-6 flex justify-center">
-                <ButtonLink href="/products">瀏覽全部商品</ButtonLink>
+                <ButtonLink href="/products">{t('browseAll')}</ButtonLink>
               </div>
             </div>
           )}
@@ -208,6 +213,8 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
                 currentPage={page}
                 totalCount={totalCount}
                 pageSize={PRODUCTS_PAGE_SIZE}
+                ariaLabel={t('paginationAria')}
+                unitLabel={t('paginationUnit')}
                 buildHref={(targetPage) =>
                   toProductsHref({ category, q, min, max, page: targetPage })
                 }

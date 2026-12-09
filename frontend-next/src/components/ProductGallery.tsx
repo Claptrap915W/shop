@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 export interface GalleryImage {
@@ -14,6 +15,8 @@ interface ProductGalleryProps {
 }
 
 export default function ProductGallery({ images }: ProductGalleryProps) {
+  const t = useTranslations('ProductGallery');
+  const tCommon = useTranslations('Common');
   const [activeImageIndex, setActiveImageIndex] = useState(0);
 
   const safeImageIndex =
@@ -34,14 +37,14 @@ export default function ProductGallery({ images }: ProductGalleryProps) {
           />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground/70">
-            暫無圖片
+            {tCommon('noImage')}
           </div>
         )}
       </div>
 
       {images.length > 1 && (
         <div
-          aria-label="商品圖片縮圖"
+          aria-label={t('thumbnailsAria')}
           className="grid grid-cols-4 gap-3 sm:grid-cols-5"
         >
           {images.map((img, index) => {
@@ -51,7 +54,7 @@ export default function ProductGallery({ images }: ProductGalleryProps) {
                 key={img.id}
                 type="button"
                 onClick={() => setActiveImageIndex(index)}
-                aria-label={`檢視第 ${index + 1} 張商品圖片`}
+                aria-label={t('viewImageAria', { index: index + 1 })}
                 aria-pressed={isSelected}
                 className={`relative aspect-square overflow-hidden rounded-xl border bg-muted transition-colors ${
                   isSelected

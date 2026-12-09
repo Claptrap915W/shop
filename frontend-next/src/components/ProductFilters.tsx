@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState, type SubmitEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { toProductsHref } from '@/lib/api';
@@ -22,6 +23,7 @@ export default function ProductFilters({
   initialMin,
   initialMax,
 }: ProductFiltersProps) {
+  const t = useTranslations('ProductFilters');
   const router = useRouter();
   const [q, setQ] = useState(initialQ);
   const [min, setMin] = useState(initialMin);
@@ -53,7 +55,7 @@ export default function ProductFilters({
 
   return (
     <aside
-      aria-label="商品篩選條件"
+      aria-label={t('asideAria')}
       className="space-y-6 rounded-2xl border border-border bg-surface p-5"
     >
       {/* 關鍵字與價格區間表單 */}
@@ -63,21 +65,21 @@ export default function ProductFilters({
             htmlFor="filter-q"
             className="block text-xs font-semibold uppercase tracking-wider text-foreground"
           >
-            關鍵字搜尋
+            {t('keywordLabel')}
           </label>
           <input
             id="filter-q"
             type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="名稱、顏色、尺寸、SKU..."
+            placeholder={t('keywordPlaceholder')}
             className="mt-2 w-full rounded-xl border border-input bg-muted/50 px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
           />
         </div>
 
         <div>
           <span className="block text-xs font-semibold uppercase tracking-wider text-foreground">
-            價格區間（HK$）
+            {t('priceRangeLabel')}
           </span>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <input
@@ -87,8 +89,8 @@ export default function ProductFilters({
               inputMode="numeric"
               value={min}
               onChange={(e) => setMin(e.target.value)}
-              placeholder="最低價"
-              aria-label="最低價格"
+              placeholder={t('minPlaceholder')}
+              aria-label={t('minAria')}
               className="w-full rounded-xl border border-input bg-muted/50 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
             />
             <input
@@ -98,8 +100,8 @@ export default function ProductFilters({
               inputMode="numeric"
               value={max}
               onChange={(e) => setMax(e.target.value)}
-              placeholder="最高價"
-              aria-label="最高價格"
+              placeholder={t('maxPlaceholder')}
+              aria-label={t('maxAria')}
               className="w-full rounded-xl border border-input bg-muted/50 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
             />
           </div>
@@ -107,7 +109,7 @@ export default function ProductFilters({
 
         <div className="flex flex-col gap-2">
           <Button type="submit" className="w-full">
-            套用篩選
+            {t('apply')}
           </Button>
 
           {hasActiveFilter && (
@@ -118,7 +120,7 @@ export default function ProductFilters({
               onClick={handleReset}
               className="w-full py-2"
             >
-              清除篩選
+              {t('clear')}
             </Button>
           )}
         </div>
@@ -127,7 +129,7 @@ export default function ProductFilters({
       {/* 分類樹導覽 */}
       <div className="border-t border-border pt-5">
         <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-          商品分類
+          {t('categoriesHeading')}
         </h2>
 
         <ul className="mt-3 space-y-1">
@@ -145,7 +147,7 @@ export default function ProductFilters({
                   : 'text-foreground hover:bg-muted'
               }`}
             >
-              <span>全部分類</span>
+              <span>{t('allCategories')}</span>
             </Link>
           </li>
 

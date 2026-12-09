@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type AppLocale } from '@/i18n/config';
 import type {
   ApiResult,
   AuthUserBrief,
@@ -61,21 +62,34 @@ export function formatPrice(price: string | number): string {
   })}`;
 }
 
-const ORDER_DATE_FORMATTER = new Intl.DateTimeFormat('zh-HK', {
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-});
+const ORDER_DATE_FORMATTERS: Record<AppLocale, Intl.DateTimeFormat> = {
+  'zh-HK': new Intl.DateTimeFormat('zh-HK', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }),
+  en: new Intl.DateTimeFormat('en-HK', {
+    year: 'numeric',
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }),
+};
 
-export function formatDateTime(isoString: string): string {
+export function formatDateTime(
+  isoString: string,
+  locale: AppLocale = DEFAULT_LOCALE,
+): string {
   const parsed = new Date(isoString);
   if (Number.isNaN(parsed.getTime())) {
     return isoString;
   }
-  return ORDER_DATE_FORMATTER.format(parsed);
+  return ORDER_DATE_FORMATTERS[locale].format(parsed);
 }
 
 export function toOrdersHref(page = 1): string {
@@ -354,31 +368,17 @@ async function fetchSessionApi<T>(
         res.status === 400 ? parseFieldErrors(parsedBody) : null;
 
       let error: string;
-      if (conflict) {
-        error = `庫存僅剩 ${conflict.available} 件`;
-      } else if (res.status === 409 && stockItems && stockItems.length > 0) {
-        error = '部分商品庫存不足，請返回購物車調整數量後再試。';
-      } else if (reason === 'card_declined') {
-        if (fieldErrors?.card_expiry?.length || fieldErrors?.card_cvc?.length) {
-          error = '信用卡有效期限或安全碼有誤，請重新確認。';
-        } else {
-          error =
-            '信用卡交易遭發卡銀行拒絕，購物車商品已為你保留，請更換其他卡號後再試。';
-        }
-      } else if (reason === 'invalid_card_number') {
-        error = '信用卡卡號格式不正確，請輸入 13 至 19 位數字卡號。';
-      } else if (
+      if (
         isRecord(parsedBody) &&
-        typeof parsedBody.detail === 'string'
+        typeof parsedBody.detail === 'string' &&
+        parsedBody.detail.length > 0
       ) {
         error = parsedBody.detail;
-      } else if (fieldErrors) {
-        error =
-          fieldErrors.__all__?.[0] ??
-          fieldErrors.non_field_errors?.[0] ??
-          '請檢查表單欄位輸入內容';
       } else {
-        error = `API ${res.status}: ${res.statusText}`;
+        error =
+          fieldErrors?.__all__?.[0] ??
+          fieldErrors?.non_field_errors?.[0] ??
+          `API ${res.status}: ${res.statusText}`;
       }
 
       return {

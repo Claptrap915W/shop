@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -30,14 +31,22 @@ export function resolveSafeNextPath(rawNext: string | null): string {
   return trimmed;
 }
 
+type LoginErrorState =
+  | { kind: 'missingCredentials' }
+  | { kind: 'invalidCredentials' }
+  | { kind: 'failed'; detail: string | null }
+  | null;
+
 export default function LoginForm() {
+  const t = useTranslations('Login');
+  const tCommon = useTranslations('Common');
   const { user, isLoading: isAuthLoading, login } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorState, setErrorState] = useState<LoginErrorState>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const rawNext = searchParams.get('next');
@@ -58,12 +67,12 @@ export default function LoginForm() {
 
     const trimmedUsername = username.trim();
     if (!trimmedUsername || !password) {
-      setErrorMessage('請輸入帳號與密碼。');
+      setErrorState({ kind: 'missingCredentials' });
       return;
     }
 
     setIsSubmitting(true);
-    setErrorMessage(null);
+    setErrorState(null);
 
     const result = await login({
       username: trimmedUsername,
@@ -78,28 +87,36 @@ export default function LoginForm() {
     setIsSubmitting(false);
 
     if (result.status === 401) {
-      setErrorMessage('帳號或密碼錯誤，請重新確認後再試。');
+      setErrorState({ kind: 'invalidCredentials' });
       return;
     }
 
-    setErrorMessage(`登入失敗（${result.error ?? '請稍後再試'}）`);
+    setErrorState({ kind: 'failed', detail: result.error });
   }
+
+  const renderedError = errorState
+    ? errorState.kind === 'missingCredentials'
+      ? t('errors.missingCredentials')
+      : errorState.kind === 'invalidCredentials'
+        ? t('errors.invalidCredentials')
+        : t('errors.failed', {
+            detail: errorState.detail ?? tCommon('tryAgainLater'),
+          })
+    : null;
 
   return (
     <section
-      aria-label="會員登入表單"
+      aria-label={t('sectionAria')}
       className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8"
     >
       <header className="space-y-2 border-b border-border pb-5">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Member Login
+          {t('eyebrow')}
         </p>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          會員登入
+          {t('heading')}
         </h1>
-        <p className="text-sm text-muted-foreground">
-          登入後即可管理收藏清單、查看會員積分與 VIP 等級。
-        </p>
+        <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </header>
 
       <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-5">
@@ -108,7 +125,7 @@ export default function LoginForm() {
             htmlFor="login-username"
             className="block text-sm font-medium text-foreground"
           >
-            帳號（Username）
+            {t('usernameLabel')}
           </label>
           <input
             id="login-username"
@@ -118,7 +135,7 @@ export default function LoginForm() {
             required
             value={username}
             onChange={(e) => setUsername(e.target.value)}
-            placeholder="請輸入會員帳號"
+            placeholder={t('usernamePlaceholder')}
             className="mt-2 w-full rounded-xl border border-input bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
           />
         </div>
@@ -128,7 +145,7 @@ export default function LoginForm() {
             htmlFor="login-password"
             className="block text-sm font-medium text-foreground"
           >
-            密碼
+            {t('passwordLabel')}
           </label>
           <input
             id="login-password"
@@ -138,12 +155,12 @@ export default function LoginForm() {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="請輸入密碼"
+            placeholder={t('passwordPlaceholder')}
             className="mt-2 w-full rounded-xl border border-input bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
           />
         </div>
 
-        {errorMessage && <Alert variant="error">{errorMessage}</Alert>}
+        {renderedError && <Alert variant="error">{renderedError}</Alert>}
 
         <Button
           type="submit"
@@ -151,17 +168,17 @@ export default function LoginForm() {
           disabled={isSubmitting}
           className="w-full"
         >
-          {isSubmitting ? '登入中...' : '登入'}
+          {isSubmitting ? t('submitting') : t('submit')}
         </Button>
       </form>
 
       <p className="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">
-        還沒有帳號？{' '}
+        {t('noAccount')}{' '}
         <Link
           href={registerHref}
           className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
         >
-          立即註冊
+          {t('registerLink')}
         </Link>
       </p>
     </section>

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import { resolveSafeNextPath } from '@/components/LoginForm';
 import { Alert } from '@/components/ui/Alert';
@@ -10,7 +11,52 @@ import { useAuth } from '@/context/AuthContext';
 
 const KNOWN_FIELDS = new Set(['username', 'email', 'password1', 'password2']);
 
+type RegisterFormErrorState =
+  | { kind: 'nonField'; messages: string[] }
+  | { kind: 'failed'; detail: string | null }
+  | null;
+
+type RegisterErrorKey =
+  | 'usernameExists'
+  | 'passwordMismatch'
+  | 'passwordTooShort'
+  | 'passwordTooCommon'
+  | 'passwordNumeric'
+  | 'invalidEmail'
+  | 'required';
+
+function matchDjangoRegisterError(message: string): RegisterErrorKey | null {
+  const normalized = message.replace(/\u2019/g, "'").trim();
+  if (normalized === 'A user with that username already exists.') {
+    return 'usernameExists';
+  }
+  if (normalized === "The two password fields didn't match.") {
+    return 'passwordMismatch';
+  }
+  if (
+    normalized ===
+    'This password is too short. It must contain at least 8 characters.'
+  ) {
+    return 'passwordTooShort';
+  }
+  if (normalized === 'This password is too common.') {
+    return 'passwordTooCommon';
+  }
+  if (normalized === 'This password is entirely numeric.') {
+    return 'passwordNumeric';
+  }
+  if (normalized === 'Enter a valid email address.') {
+    return 'invalidEmail';
+  }
+  if (normalized === 'This field is required.') {
+    return 'required';
+  }
+  return null;
+}
+
 export default function RegisterForm() {
+  const t = useTranslations('Register');
+  const tCommon = useTranslations('Common');
   const { user, isLoading: isAuthLoading, register } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -20,7 +66,7 @@ export default function RegisterForm() {
   const [password1, setPassword1] = useState('');
   const [password2, setPassword2] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<RegisterFormErrorState>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const rawNext = searchParams.get('next');
@@ -42,6 +88,15 @@ export default function RegisterForm() {
       delete next[field];
       return next;
     });
+  }
+
+  function translateMessages(messages: string[]): string {
+    return messages
+      .map((msg) => {
+        const key = matchDjangoRegisterError(msg);
+        return key ? t(`errors.${key}`) : msg;
+      })
+      .join(' ');
   }
 
   async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
@@ -76,29 +131,35 @@ export default function RegisterForm() {
         }
       }
       if (nonFieldMessages.length > 0) {
-        setFormError(nonFieldMessages.join(' '));
+        setFormError({ kind: 'nonField', messages: nonFieldMessages });
       }
       return;
     }
 
-    setFormError(`註冊失敗（${result.error ?? '請稍後再試'}）`);
+    setFormError({ kind: 'failed', detail: result.error });
   }
+
+  const renderedFormError = formError
+    ? formError.kind === 'nonField'
+      ? translateMessages(formError.messages)
+      : t('errors.failed', {
+          detail: formError.detail ?? tCommon('tryAgainLater'),
+        })
+    : null;
 
   return (
     <section
-      aria-label="會員註冊表單"
+      aria-label={t('sectionAria')}
       className="rounded-2xl border border-border bg-surface p-6 shadow-sm sm:p-8"
     >
       <header className="space-y-2 border-b border-border pb-5">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Create Account
+          {t('eyebrow')}
         </p>
         <h1 className="text-2xl font-bold tracking-tight text-foreground">
-          註冊會員
+          {t('heading')}
         </h1>
-        <p className="text-sm text-muted-foreground">
-          建立 NOVA Shop 帳號，即時收藏喜愛商品並累積會員積分。
-        </p>
+        <p className="text-sm text-muted-foreground">{t('subtitle')}</p>
       </header>
 
       <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-5">
@@ -107,7 +168,7 @@ export default function RegisterForm() {
             htmlFor="register-username"
             className="block text-sm font-medium text-foreground"
           >
-            帳號（Username）
+            {t('usernameLabel')}
           </label>
           <input
             id="register-username"
@@ -121,7 +182,7 @@ export default function RegisterForm() {
               setUsername(e.target.value);
               clearFieldError('username');
             }}
-            placeholder="請輸入英數字帳號"
+            placeholder={t('usernamePlaceholder')}
             className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
               fieldErrors.username?.length
                 ? 'border-destructive'
@@ -130,7 +191,7 @@ export default function RegisterForm() {
           />
           {fieldErrors.username?.length ? (
             <p className="mt-1.5 text-xs font-medium text-destructive">
-              {fieldErrors.username.join(' ')}
+              {translateMessages(fieldErrors.username)}
             </p>
           ) : null}
         </div>
@@ -140,7 +201,7 @@ export default function RegisterForm() {
             htmlFor="register-email"
             className="block text-sm font-medium text-foreground"
           >
-            電子郵件（Email）
+            {t('emailLabel')}
           </label>
           <input
             id="register-email"
@@ -154,14 +215,14 @@ export default function RegisterForm() {
               setEmail(e.target.value);
               clearFieldError('email');
             }}
-            placeholder="you@example.com"
+            placeholder={t('emailPlaceholder')}
             className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
               fieldErrors.email?.length ? 'border-destructive' : 'border-input'
             }`}
           />
           {fieldErrors.email?.length ? (
             <p className="mt-1.5 text-xs font-medium text-destructive">
-              {fieldErrors.email.join(' ')}
+              {translateMessages(fieldErrors.email)}
             </p>
           ) : null}
         </div>
@@ -171,7 +232,7 @@ export default function RegisterForm() {
             htmlFor="register-password1"
             className="block text-sm font-medium text-foreground"
           >
-            密碼
+            {t('password1Label')}
           </label>
           <input
             id="register-password1"
@@ -185,7 +246,7 @@ export default function RegisterForm() {
               setPassword1(e.target.value);
               clearFieldError('password1');
             }}
-            placeholder="至少 8 碼，建議包含英數與符號"
+            placeholder={t('password1Placeholder')}
             className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
               fieldErrors.password1?.length
                 ? 'border-destructive'
@@ -194,7 +255,7 @@ export default function RegisterForm() {
           />
           {fieldErrors.password1?.length ? (
             <p className="mt-1.5 text-xs font-medium text-destructive">
-              {fieldErrors.password1.join(' ')}
+              {translateMessages(fieldErrors.password1)}
             </p>
           ) : null}
         </div>
@@ -204,7 +265,7 @@ export default function RegisterForm() {
             htmlFor="register-password2"
             className="block text-sm font-medium text-foreground"
           >
-            確認密碼
+            {t('password2Label')}
           </label>
           <input
             id="register-password2"
@@ -218,7 +279,7 @@ export default function RegisterForm() {
               setPassword2(e.target.value);
               clearFieldError('password2');
             }}
-            placeholder="請再次輸入相同密碼"
+            placeholder={t('password2Placeholder')}
             className={`mt-2 w-full rounded-xl border bg-muted/50 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none ${
               fieldErrors.password2?.length
                 ? 'border-destructive'
@@ -227,12 +288,12 @@ export default function RegisterForm() {
           />
           {fieldErrors.password2?.length ? (
             <p className="mt-1.5 text-xs font-medium text-destructive">
-              {fieldErrors.password2.join(' ')}
+              {translateMessages(fieldErrors.password2)}
             </p>
           ) : null}
         </div>
 
-        {formError && <Alert variant="error">{formError}</Alert>}
+        {renderedFormError && <Alert variant="error">{renderedFormError}</Alert>}
 
         <Button
           type="submit"
@@ -240,17 +301,17 @@ export default function RegisterForm() {
           disabled={isSubmitting}
           className="w-full"
         >
-          {isSubmitting ? '建立帳號中...' : '註冊並登入'}
+          {isSubmitting ? t('submitting') : t('submit')}
         </Button>
       </form>
 
       <p className="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">
-        已經有帳號了？{' '}
+        {t('hasAccount')}{' '}
         <Link
           href={loginHref}
           className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
         >
-          前往登入
+          {t('loginLink')}
         </Link>
       </p>
     </section>

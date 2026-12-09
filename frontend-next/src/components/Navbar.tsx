@@ -2,25 +2,28 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState, type SubmitEvent } from 'react';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { LocaleSwitcher } from '@/components/ui/LocaleSwitcher';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 
 interface NavItem {
-  label: string;
+  key: 'home' | 'products' | 'about' | 'faqs' | 'shipping';
   href: string;
 }
 
 const NAV_ITEMS: readonly NavItem[] = [
-  { label: '首頁', href: '/' },
-  { label: '全部商品', href: '/products' },
-  { label: '關於我們', href: '/about' },
-  { label: '常見問題', href: '/faqs' },
-  { label: '運送與退換貨', href: '/shipping' },
+  { key: 'home', href: '/' },
+  { key: 'products', href: '/products' },
+  { key: 'about', href: '/about' },
+  { key: 'faqs', href: '/faqs' },
+  { key: 'shipping', href: '/shipping' },
 ];
 
 export default function Navbar() {
+  const t = useTranslations('Navbar');
   const pathname = usePathname();
   const router = useRouter();
   const { totalQuantity } = useCart();
@@ -69,7 +72,10 @@ export default function Navbar() {
           NOVA SHOP
         </Link>
 
-        <nav aria-label="主導覽列" className="hidden items-center gap-6 lg:flex">
+        <nav
+          aria-label={t('mainNavAria')}
+          className="hidden items-center gap-6 lg:flex"
+        >
           {NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
@@ -80,7 +86,7 @@ export default function Navbar() {
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
         </nav>
@@ -94,12 +100,12 @@ export default function Navbar() {
               type="search"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="搜尋商品、顏色、SKU..."
-              aria-label="搜尋商品"
+              placeholder={t('searchPlaceholder')}
+              aria-label={t('searchAria')}
               className="w-44 rounded-full border border-input bg-muted/50 px-3.5 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
             />
             <Button type="submit" size="sm">
-              搜尋
+              {t('searchButton')}
             </Button>
           </form>
 
@@ -107,8 +113,8 @@ export default function Navbar() {
             href="/cart"
             aria-label={
               totalQuantity > 0
-                ? `購物車，目前有 ${totalQuantity} 件商品`
-                : '購物車'
+                ? t('cartAriaWithCount', { count: totalQuantity })
+                : t('cartAriaEmpty')
             }
             className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
               isActive('/cart')
@@ -116,7 +122,7 @@ export default function Navbar() {
                 : 'border-input bg-surface text-foreground hover:bg-muted'
             }`}
           >
-            <span>購物車</span>
+            <span>{t('cart')}</span>
             {totalQuantity > 0 && (
               <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold leading-none text-primary-foreground">
                 {totalQuantity}
@@ -136,8 +142,10 @@ export default function Navbar() {
                   href="/favourites"
                   aria-label={
                     favouriteIds.size > 0
-                      ? `我的收藏，目前有 ${favouriteIds.size} 件商品`
-                      : '我的收藏'
+                      ? t('favouritesAriaWithCount', {
+                          count: favouriteIds.size,
+                        })
+                      : t('favouritesAriaEmpty')
                   }
                   className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                     isActive('/favourites')
@@ -145,7 +153,7 @@ export default function Navbar() {
                       : 'border-input bg-surface text-foreground hover:bg-muted'
                   }`}
                 >
-                  <span>我的收藏</span>
+                  <span>{t('favourites')}</span>
                   {favouriteIds.size > 0 && (
                     <span className="text-muted-foreground/70">
                       {favouriteIds.size}
@@ -160,7 +168,7 @@ export default function Navbar() {
                       : 'border-input bg-surface text-foreground hover:bg-muted'
                   }`}
                 >
-                  歷史訂單
+                  {t('orders')}
                 </Link>
                 <Link
                   href="/dashboard"
@@ -170,7 +178,7 @@ export default function Navbar() {
                       : 'border-input bg-surface text-foreground hover:bg-muted'
                   }`}
                 >
-                  會員中心
+                  {t('dashboard')}
                 </Link>
                 <Button
                   type="button"
@@ -179,29 +187,31 @@ export default function Navbar() {
                   disabled={isLoggingOut}
                   onClick={() => void handleLogout()}
                 >
-                  {isLoggingOut ? '登出中...' : '登出'}
+                  {isLoggingOut ? t('loggingOut') : t('logout')}
                 </Button>
               </>
             ) : (
               <>
                 <ButtonLink href="/login" variant="secondary" size="sm">
-                  登入
+                  {t('login')}
                 </ButtonLink>
                 <ButtonLink href="/register" variant="primary" size="sm">
-                  註冊
+                  {t('register')}
                 </ButtonLink>
               </>
             )}
           </div>
 
+          <LocaleSwitcher />
+
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
-            aria-label="切換手機選單"
+            aria-label={t('toggleMenuAria')}
             className="inline-flex items-center justify-center rounded-lg border border-input px-3 py-1.5 text-sm font-medium text-foreground lg:hidden"
           >
-            {mobileOpen ? '關閉' : '選單'}
+            {mobileOpen ? t('close') : t('menu')}
           </button>
         </div>
       </div>
@@ -213,16 +223,16 @@ export default function Navbar() {
               type="search"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
-              placeholder="搜尋商品、顏色、SKU..."
-              aria-label="手機版搜尋商品"
+              placeholder={t('searchPlaceholder')}
+              aria-label={t('mobileSearchAria')}
               className="flex-1 rounded-full border border-input bg-muted/50 px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
             />
             <Button type="submit" size="sm" className="px-4 py-2">
-              搜尋
+              {t('searchButton')}
             </Button>
           </form>
 
-          <nav aria-label="手機導覽列" className="flex flex-col gap-1">
+          <nav aria-label={t('mobileNavAria')} className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
               <Link
                 key={item.href}
@@ -234,7 +244,7 @@ export default function Navbar() {
                     : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
                 }`}
               >
-                {item.label}
+                {t(item.key)}
               </Link>
             ))}
 
@@ -247,7 +257,7 @@ export default function Navbar() {
                   : 'text-muted-foreground hover:bg-muted/50 hover:text-foreground'
               }`}
             >
-              <span>購物車</span>
+              <span>{t('cart')}</span>
               {totalQuantity > 0 && (
                 <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-2 py-0.5 text-xs font-semibold leading-none text-primary-foreground">
                   {totalQuantity}
@@ -273,7 +283,7 @@ export default function Navbar() {
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`}
                 >
-                  <span>會員中心</span>
+                  <span>{t('dashboard')}</span>
                   <span className="text-xs text-muted-foreground/70">
                     {user.username}
                   </span>
@@ -287,7 +297,7 @@ export default function Navbar() {
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`}
                 >
-                  <span>歷史訂單</span>
+                  <span>{t('orders')}</span>
                 </Link>
                 <Link
                   href="/favourites"
@@ -298,7 +308,7 @@ export default function Navbar() {
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`}
                 >
-                  <span>我的收藏</span>
+                  <span>{t('favourites')}</span>
                   {favouriteIds.size > 0 && (
                     <span className="text-xs text-muted-foreground/70">
                       {favouriteIds.size}
@@ -311,7 +321,7 @@ export default function Navbar() {
                   onClick={() => void handleLogout()}
                   className="mt-1 rounded-lg border border-input bg-surface px-3 py-2 text-left text-sm font-medium text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:border-border disabled:bg-muted/50 disabled:text-muted-foreground/70"
                 >
-                  {isLoggingOut ? '登出中...' : '登出'}
+                  {isLoggingOut ? t('loggingOut') : t('logout')}
                 </button>
               </>
             ) : (
@@ -323,7 +333,7 @@ export default function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="py-2"
                 >
-                  登入
+                  {t('login')}
                 </ButtonLink>
                 <ButtonLink
                   href="/register"
@@ -332,7 +342,7 @@ export default function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="py-2"
                 >
-                  註冊
+                  {t('register')}
                 </ButtonLink>
               </div>
             )}

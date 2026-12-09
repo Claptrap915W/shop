@@ -1,0 +1,585 @@
+{
+  "Metadata": {
+    "rootDescription": "NOVA Shop is a modern curated apparel store offering minimalist everyday essentials with live stock visibility.",
+    "aboutTitle": "About Us",
+    "aboutDescription": "Learn about NOVA Shop's design philosophy, fabric standards, and customer care promise.",
+    "faqsTitle": "FAQs",
+    "faqsDescription": "Find answers on ordering, sizing, live stock availability, shipping times, and returns at NOVA Shop.",
+    "shippingTitle": "Shipping & Returns",
+    "shippingDescription": "Explore NOVA Shop delivery options, shipping fees, dispatch times, and our 14-day return policy.",
+    "productsTitle": "All Products",
+    "productsDescription": "Browse NOVA Shop's full catalog by category, keyword, and price range.",
+    "cartTitle": "Shopping Cart",
+    "cartDescription": "Review selected apparel variants, adjust quantities, or proceed to checkout.",
+    "checkoutTitle": "Checkout",
+    "checkoutDescription": "Confirm your shipping details and simulated credit card payment to complete your NOVA Shop order.",
+    "dashboardTitle": "Member Dashboard",
+    "dashboardDescription": "View your NOVA Shop account details, points balance, VIP tier, and saved items.",
+    "favouritesTitle": "My Favourites",
+    "favouritesDescription": "View and manage your saved NOVA Shop items.",
+    "loginTitle": "Log In",
+    "loginDescription": "Log in to your NOVA Shop account to manage favourites, points, and VIP status.",
+    "registerTitle": "Create Account",
+    "registerDescription": "Register a NOVA Shop account to save favourite pieces and earn member points.",
+    "ordersTitle": "Order History",
+    "ordersDescription": "Track your NOVA Shop order history, payment statuses, and past purchases.",
+    "orderDetailTitle": "Order {orderNo}",
+    "orderDetailDescription": "View item snapshots, shipping details, and payment records for NOVA Shop order {orderNo}."
+  },
+  "Common": {
+    "noImage": "No image",
+    "noImageShort": "No img",
+    "singleColor": "One Color",
+    "retry": "Retry",
+    "unknownError": "Unknown error",
+    "tryAgainLater": "Please try again later",
+    "startShopping": "Start Shopping",
+    "continueShopping": "Continue Shopping",
+    "skuLabel": "SKU: {sku}"
+  },
+  "Navbar": {
+    "mainNavAria": "Main navigation",
+    "mobileNavAria": "Mobile navigation",
+    "home": "Home",
+    "products": "All Products",
+    "about": "About",
+    "faqs": "FAQs",
+    "shipping": "Shipping & Returns",
+    "searchPlaceholder": "Search products, colors, SKU...",
+    "searchAria": "Search products",
+    "mobileSearchAria": "Mobile product search",
+    "searchButton": "Search",
+    "cart": "Cart",
+    "cartAriaEmpty": "Shopping cart",
+    "cartAriaWithCount": "Shopping cart, {count, plural, one {# item} other {# items}}",
+    "favourites": "Favourites",
+    "favouritesAriaEmpty": "My favourites",
+    "favouritesAriaWithCount": "My favourites, {count, plural, one {# item} other {# items}}",
+    "orders": "Orders",
+    "dashboard": "Account",
+    "logout": "Log Out",
+    "loggingOut": "Logging out...",
+    "login": "Log In",
+    "register": "Sign Up",
+    "toggleMenuAria": "Toggle mobile menu",
+    "menu": "Menu",
+    "close": "Close",
+    "switchToEnAria": "Switch to English",
+    "switchToZhAria": "Switch to Traditional Chinese (切換至繁體中文)"
+  },
+  "Footer": {
+    "tagline": "Minimalist everyday apparel with transparent variants, live stock tracking, and worry-free after-sales care.",
+    "shopHeading": "Shop",
+    "homeFeatured": "Featured Arrivals",
+    "browseAll": "Browse All Products",
+    "serviceHeading": "Customer Care",
+    "aboutBrand": "About NOVA Shop",
+    "faqsLink": "FAQs",
+    "shippingLink": "Shipping & Returns",
+    "copyright": "© {year} NOVA Shop. All rights reserved."
+  },
+  "Pagination": {
+    "defaultAria": "Product pagination",
+    "defaultUnit": "products",
+    "summary": "Page {current} of {totalPages} ({totalCount} {unit} total)",
+    "prev": "Previous",
+    "next": "Next"
+  },
+  "HomePage": {
+    "seasonBadge": "NOVA SHOP · NEW SEASON",
+    "liveCountBadge": "{count} styles now available",
+    "heroTitleLine1": "Minimalist Essentials",
+    "heroTitleLine2": "Built for Everyday Wear",
+    "heroSubtitle": "Thoughtfully chosen durable fabrics and clean silhouettes, paired with transparent colors, sizes, and live stock so you can effortlessly find pieces you reach for daily.",
+    "browseAllCta": "Shop All Products",
+    "aboutCta": "Our Story",
+    "categoriesAria": "Popular categories",
+    "categoriesHeading": "Shop by Category",
+    "allFiltersLink": "All Filters →",
+    "allProductsPill": "All Products",
+    "featuredAria": "Featured products",
+    "featuredHeading": "Featured Arrivals",
+    "featuredSubtitle": "Synced live from our catalog. Click any item to explore colors, sizes, and availability.",
+    "viewAllLink": "View All →",
+    "loadError": "Unable to load products ({error}). Please verify that the backend API server is running.",
+    "emptyTitle": "No featured products available yet",
+    "emptyDescription": "Check back soon, or explore our brand story and shopping guide in the meantime.",
+    "serviceAria": "Shopping service commitments",
+    "highlights": {
+      "fastDelivery": {
+        "title": "Fast Local Delivery",
+        "description": "In-stock orders ship within 1–2 business days, with free local HK delivery on orders over HK$ 500.",
+        "cta": "View Shipping Options"
+      },
+      "liveStock": {
+        "title": "Live Variants & Stock",
+        "description": "Every item clearly displays colors, sizes, and real-time stock counts to prevent post-order surprises.",
+        "cta": "Browse Catalog"
+      },
+      "easyReturns": {
+        "title": "14-Day Easy Returns",
+        "description": "Return or exchange unworn items with original tags intact within 14 days of delivery.",
+        "cta": "Read FAQs"
+      }
+    }
+  },
+  "AboutPage": {
+    "eyebrow": "About NOVA Shop",
+    "heading": "Minimalist Everyday Apparel, Curated",
+    "intro": "Founded in Hong Kong, NOVA Shop brings quality wardrobe staples and seasonal picks at honest prices. We believe great clothing should never complicate your morning—just put it on and feel at ease all day.",
+    "valuesAria": "Brand values",
+    "values": {
+      "dailyFit": {
+        "title": "Durable Everyday Cuts",
+        "description": "Stripping away excess ornament to focus on clean silhouettes and comfortable tailoring for both commutes and weekends."
+      },
+      "transparentStock": {
+        "title": "Transparent Variants & Stock",
+        "description": "Every piece shows exact colors, sizes, and live stock status upfront—no back-and-forth inquiries needed."
+      },
+      "afterSales": {
+        "title": "Worry-Free After-Sales",
+        "description": "Clear delivery timelines and a 14-day return and exchange window make shopping online as reassuring as trying on in-store."
+      }
+    },
+    "ctaTitle": "Ready to find your everyday staples?",
+    "ctaDescription": "Head to our catalog to filter by category, keyword, and budget.",
+    "ctaButton": "Shop All Products"
+  },
+  "FaqsPage": {
+    "eyebrow": "Frequently Asked Questions",
+    "heading": "Frequently Asked Questions",
+    "intro": "Answers to the most common questions before you order. Click any question below to expand.",
+    "items": {
+      "stock": {
+        "question": "How can I check if a color and size are in stock?",
+        "answer": "Open any product detail page and select a color to see live size availability. Out-of-stock sizes are disabled, and items with 3 or fewer units left show a low-stock alert."
+      },
+      "dispatch": {
+        "question": "How quickly will my order ship?",
+        "answer": "In-stock orders are packed and dispatched within 1 to 2 business days after payment confirmation. Hong Kong local delivery typically arrives within 1 to 3 business days after dispatch."
+      },
+      "guestCart": {
+        "question": "Can I add items to my cart without creating an account?",
+        "answer": "Yes. Guests can browse freely and add items to the cart, then log in or register when ready to check out or manage favourites and order history."
+      },
+      "returns": {
+        "question": "Can I return or exchange an item if the fit isn't right?",
+        "answer": "Yes. As long as the item is unworn, unwashed, and has original tags intact, you may request a return or exchange within 14 days of delivery. See Shipping & Returns for full details."
+      },
+      "search": {
+        "question": "How can I search for specific products?",
+        "answer": "Use the top search bar or catalog filters to search by product name, color, size, or SKU, and combine them with categories and price ranges."
+      }
+    },
+    "shippingPrompt": "Want full details on delivery fees, timelines, and returns?",
+    "shippingButton": "View Shipping & Returns"
+  },
+  "ShippingPage": {
+    "eyebrow": "Shipping & Returns",
+    "heading": "Shipping & Returns",
+    "intro": "All in-stock orders are dispatched within 1–2 business days after payment confirmation. Review our delivery options and return policy below.",
+    "methodsAria": "Delivery methods",
+    "methodsHeading": "Delivery Options & Timelines",
+    "etaPrefix": "Estimated delivery: {eta}",
+    "options": {
+      "standard": {
+        "name": "HK Local Standard Delivery",
+        "eta": "1–3 business days after dispatch",
+        "fee": "HK$ 35 (Free over HK$ 500)",
+        "note": "Available for residential, commercial addresses, and designated smart lockers or pickup points."
+      },
+      "express": {
+        "name": "Express Delivery",
+        "eta": "Within 1 business day after dispatch",
+        "fee": "HK$ 75",
+        "note": "In-stock orders paid before 2:00 PM daily are prioritized for same-day dispatch."
+      },
+      "pickup": {
+        "name": "Store Pickup",
+        "eta": "Collect within 14 days of ready notice",
+        "fee": "Free",
+        "note": "Present your order number once you receive the pickup notification."
+      }
+    },
+    "returnsAria": "Return policy",
+    "returnsHeading": "14-Day Return & Exchange Policy",
+    "rules": {
+      "window": "Within 14 days of delivery, you may request one return or exchange for sizing issues or product defects.",
+      "condition": "Returned items must remain in brand-new condition: unwashed, odor-free, unworn, with original tags and packaging intact.",
+      "hygiene": "For hygiene reasons, intimates and opened accessories are not eligible for non-defective returns or exchanges.",
+      "refund": "Once inspected and approved at our warehouse, refunds are issued back to the original payment method within 5–7 business days."
+    },
+    "startShopping": "Start Shopping",
+    "backToFaqs": "Back to FAQs"
+  },
+  "ProductsPage": {
+    "eyebrow": "Catalog",
+    "allProducts": "All Products",
+    "totalCount": "{count, plural, one {# product} other {# products}}",
+    "resultsAria": "Product search results",
+    "chipCategory": "Category: {name}",
+    "chipKeyword": "Keyword: {q}",
+    "chipMin": "Min HK$ {min}",
+    "chipMax": "Max HK$ {max}",
+    "resetFilters": "Reset filters",
+    "loadError": "Unable to load product catalog ({error}). Please verify that the backend API server is running.",
+    "pageOutOfRangeTitle": "Page out of range",
+    "pageOutOfRangeDescription": "No products were found on this page for your current filters. Return to page 1 to keep browsing.",
+    "backToPageOne": "Back to Page 1",
+    "emptyTitle": "No matching products found",
+    "emptyDescription": "Try another keyword, widen your price range, or return to the full catalog.",
+    "browseAll": "Browse All Products",
+    "paginationAria": "Product pagination",
+    "paginationUnit": "products"
+  },
+  "ProductFilters": {
+    "asideAria": "Product filters",
+    "keywordLabel": "Keyword Search",
+    "keywordPlaceholder": "Name, color, size, SKU...",
+    "priceRangeLabel": "Price Range (HK$)",
+    "minPlaceholder": "Min",
+    "minAria": "Minimum price",
+    "maxPlaceholder": "Max",
+    "maxAria": "Maximum price",
+    "apply": "Apply Filters",
+    "clear": "Clear Filters",
+    "categoriesHeading": "Categories",
+    "allCategories": "All Categories"
+  },
+  "ProductDetailPage": {
+    "notFoundTitle": "Product Not Found",
+    "fallbackTitle": "Product Details",
+    "fallbackDescription": "Explore colors, sizes, and live stock for {name} at NOVA Shop.",
+    "breadcrumbAria": "Breadcrumb navigation",
+    "home": "Home",
+    "catalog": "Catalog",
+    "loadError": "Unable to load product details ({error}). Please verify that the backend API server is running.",
+    "backToAll": "Back to All Products"
+  },
+  "ProductNotFound": {
+    "eyebrow": "404 · Not Found",
+    "heading": "Product Not Found",
+    "description": "This item may have been removed, renamed, or the link may be invalid. Return to our catalog to explore other everyday pieces.",
+    "backToAll": "Back to All Products",
+    "backToHome": "Back to Home"
+  },
+  "ProductGallery": {
+    "thumbnailsAria": "Product image thumbnails",
+    "viewImageAria": "View product image {index}"
+  },
+  "ProductVariantSelector": {
+    "noVariants": "Color and size options are not configured for this product yet, so it cannot be ordered at this time.",
+    "colorLabel": "Color: ",
+    "notSelected": "Not selected",
+    "sizeLabel": "Size: ",
+    "selectSizePlaceholder": "Select a size",
+    "allOutOfStock": "Currently sold out across all variants",
+    "colorOutOfStock": "All sizes for this color are out of stock. Please choose another color.",
+    "selectSizeHint": "Select a size to view live stock and add to cart",
+    "lowStock": "Only {stock} left — order soon",
+    "inStock": "In stock ({stock} available)",
+    "soldOutButton": "Sold Out",
+    "addingButton": "Adding...",
+    "addToCartButton": "Add to Cart",
+    "addedSuccess": "Added to cart",
+    "goToCartArrow": "View Cart →",
+    "stockConflict": "Only {available} left in stock (cart quantity has reached the stock limit)",
+    "goToCart": "View Cart",
+    "addFailed": "Failed to add to cart ({message})",
+    "descriptionHeading": "Product Description",
+    "noDescription": "No detailed description available."
+  },
+  "Favourites": {
+    "skeletonAria": "Loading favourites",
+    "eyebrow": "Favourites",
+    "heading": "My Favourites",
+    "totalCount": "{count, plural, one {# saved item} other {# saved items}}",
+    "loadFallbackError": "Unable to load favourites",
+    "loadError": "Unable to load favourites ({error}). Please verify that the backend API server is running.",
+    "emptyAria": "Empty favourites prompt",
+    "emptyTitle": "You haven't saved any items yet",
+    "emptyDescription": "Tap the heart icon while browsing the catalog or product pages to save your favourite pieces here.",
+    "listAria": "Saved products list",
+    "button": {
+      "processing": "Saving...",
+      "saved": "Saved",
+      "save": "Save",
+      "removeTitle": "Remove from favourites",
+      "addTitle": "Add to favourites",
+      "removeAria": "Remove {name} from favourites",
+      "addAria": "Add {name} to favourites"
+    }
+  },
+  "Cart": {
+    "skeletonAria": "Loading shopping cart",
+    "eyebrow": "Shopping Cart",
+    "heading": "Shopping Cart",
+    "totalCount": "{count, plural, one {# item} other {# items}}",
+    "loadError": "Unable to load shopping cart ({error}). Please verify that the backend API server is running.",
+    "emptyAria": "Empty cart prompt",
+    "emptyTitle": "Your shopping cart is empty",
+    "emptyDescription": "Haven't found your everyday staples yet? Explore our latest arrivals and live stock in the catalog.",
+    "itemsAria": "Shopping cart items",
+    "colorSizeMeta": "Color: {color} / Size: {size}",
+    "unitPrice": "{price} each",
+    "decreaseAria": "Decrease quantity",
+    "decreaseMinTitle": "Quantity is 1. Click Remove to delete this item.",
+    "increaseAria": "Increase quantity",
+    "minQtyHint": "Min qty 1 — click Remove to delete",
+    "removing": "Updating...",
+    "remove": "Remove",
+    "stockConflict": "Only {available} left in stock",
+    "updateFailed": "Failed to update quantity ({error})",
+    "removeFailed": "Failed to remove item ({error})",
+    "summaryAria": "Cart summary",
+    "summaryHeading": "Order Summary",
+    "totalItemsLabel": "Total Items",
+    "totalItemsValue": "{count, plural, one {# item} other {# items}}",
+    "totalPriceLabel": "Total",
+    "checkoutButton": "Proceed to Checkout"
+  },
+  "RequireAuth": {
+    "verifyingAria": "Verifying login status"
+  },
+  "Login": {
+    "skeletonAria": "Loading login form",
+    "sectionAria": "Member login form",
+    "eyebrow": "Member Login",
+    "heading": "Log In",
+    "subtitle": "Log in to manage your favourites, points balance, and VIP tier.",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "Enter your username",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Enter your password",
+    "submit": "Log In",
+    "submitting": "Logging in...",
+    "noAccount": "Don't have an account?",
+    "registerLink": "Sign up now",
+    "errors": {
+      "missingCredentials": "Please enter both username and password.",
+      "invalidCredentials": "Incorrect username or password. Please check and try again.",
+      "failed": "Login failed ({detail})"
+    }
+  },
+  "Register": {
+    "skeletonAria": "Loading registration form",
+    "sectionAria": "Member registration form",
+    "eyebrow": "Create Account",
+    "heading": "Create Account",
+    "subtitle": "Create a NOVA Shop account to save favourites and earn member points.",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "Letters and numbers",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "password1Label": "Password",
+    "password1Placeholder": "At least 8 characters with letters & numbers",
+    "password2Label": "Confirm Password",
+    "password2Placeholder": "Re-enter your password",
+    "submit": "Sign Up & Log In",
+    "submitting": "Creating account...",
+    "hasAccount": "Already have an account?",
+    "loginLink": "Log in",
+    "errors": {
+      "failed": "Registration failed ({detail})",
+      "usernameExists": "A user with that username already exists.",
+      "passwordMismatch": "The two password fields didn't match.",
+      "passwordTooShort": "This password is too short. It must contain at least 8 characters.",
+      "passwordTooCommon": "This password is too common.",
+      "passwordNumeric": "This password is entirely numeric.",
+      "invalidEmail": "Enter a valid email address.",
+      "required": "This field is required."
+    }
+  },
+  "Dashboard": {
+    "eyebrow": "Member Dashboard",
+    "welcome": "Welcome back, {username}",
+    "logout": "Log Out",
+    "loggingOut": "Logging out...",
+    "vipSectionAria": "VIP tier and points progress",
+    "currentPointsLabel": "Current Points",
+    "pointsUnit": "pts",
+    "currentTierLabel": "Current VIP Tier",
+    "nextTierProgress": "Earn <accent>{remaining}</accent> more pts to reach {nextTier}",
+    "pointsFraction": "{current} / {target} pts ({percent}%)",
+    "maxTierCongrats": "Congratulations! You've reached our top tier: {tier}",
+    "maxTierThreshold": "Threshold: 10,000 pts (100%)",
+    "progressAria": "VIP upgrade progress",
+    "currentBadge": "Current",
+    "reachedBadge": "Unlocked",
+    "tierMinPoints": "From {points} pts",
+    "tiers": {
+      "normal": {
+        "label": "Regular Member",
+        "code": "Tier 1"
+      },
+      "silver": {
+        "label": "Silver Member",
+        "code": "Tier 2"
+      },
+      "gold": {
+        "label": "Gold Member",
+        "code": "Tier 3"
+      },
+      "diamond": {
+        "label": "Diamond Member",
+        "code": "Tier 4"
+      }
+    },
+    "profileSectionAria": "Member profile details",
+    "profileHeading": "Profile Details",
+    "usernameLabel": "Username",
+    "emailLabel": "Email",
+    "phoneLabel": "Phone",
+    "addressLabel": "Shipping Address",
+    "notProvided": "Not provided",
+    "quickSectionAria": "Saved items and quick links",
+    "quickHeading": "Saved Items & Quick Links",
+    "savedItemsLabel": "Saved Items",
+    "cartItemsLabel": "In Cart",
+    "itemUnit": "items",
+    "ordersButton": "Order History",
+    "favouritesButton": "My Favourites",
+    "cartButton": "Shopping Cart",
+    "productsButton": "Browse Products"
+  },
+  "Checkout": {
+    "skeletonAria": "Loading checkout information",
+    "eyebrow": "Checkout",
+    "heading": "Checkout",
+    "backToCart": "Back to Cart",
+    "successAria": "Order created successfully",
+    "paymentSuccess": "Payment Successful",
+    "orderCreatedTitle": "Order {orderNo} Created",
+    "redirectingHint": "Redirecting to your order details and syncing member points...",
+    "cartLoadError": "Unable to load shopping cart ({error}). Please verify that the backend API server is running.",
+    "emptyAria": "Empty cart prompt",
+    "emptyTitle": "Your shopping cart is empty",
+    "emptyDescription": "Add items to your cart before proceeding to checkout.",
+    "viewOrders": "View Order History",
+    "stockIssueLine": "{product}: requested {requested}, only {available} available",
+    "adjustCartButton": "Return to Cart to Adjust Quantities",
+    "shipping": {
+      "sectionAria": "Shipping information",
+      "heading": "Shipping Information",
+      "subtitle": "Pre-filled from your member profile and saved as a snapshot for this order.",
+      "fullNameLabel": "Full Name",
+      "fullNamePlaceholder": "Enter recipient's full name",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "phoneLabel": "Phone Number",
+      "phonePlaceholder": "e.g. 9123 4567",
+      "addressLabel": "Shipping Address",
+      "addressPlaceholder": "Enter full delivery address"
+    },
+    "payment": {
+      "sectionAria": "Payment information",
+      "heading": "Credit Card Payment",
+      "subtitle": "Simulated checkout: only the last 4 digits are recorded. Full card numbers and CVC are never stored.",
+      "cardNumberLabel": "Card Number",
+      "cardNumberPlaceholder": "4111 1111 1111 1111",
+      "cardExpiryLabel": "Expiry Date (MM/YY)",
+      "cardExpiryPlaceholder": "12/28",
+      "cardCvcLabel": "Security Code (CVC)",
+      "cardCvcPlaceholder": "123",
+      "testCardHint": "Test tip: Enter any unexpired card number (e.g. <code>4111 1111 1111 1111</code>) to simulate a successful payment; enter a card ending in <strongCode>0002</strongCode> (e.g. <code>4111 1111 1111 0002</code>) to test a declined card while keeping your cart.",
+      "backToCartEdit": "← Back to Cart",
+      "submit": "Confirm & Pay",
+      "submitting": "Processing Payment..."
+    },
+    "summary": {
+      "asideAria": "Checkout order summary",
+      "heading": "Order Summary",
+      "itemCount": "{count, plural, one {# item} other {# items}}",
+      "shippingFeeLabel": "Shipping",
+      "freeShipping": "Free",
+      "estimatedPointsLabel": "Estimated Points Earned",
+      "estimatedPointsValue": "+{points} pts",
+      "totalDueLabel": "Total Due"
+    },
+    "validation": {
+      "fullNameRequired": "Please enter the recipient's full name.",
+      "fullNameTooLong": "Full name cannot exceed 150 characters.",
+      "emailRequired": "Please enter your email address.",
+      "emailInvalid": "Please enter a valid email address.",
+      "phoneRequired": "Please enter your phone number.",
+      "phoneTooLong": "Phone number cannot exceed 20 characters.",
+      "addressRequired": "Please enter your shipping address.",
+      "cardNumberInvalid": "Please enter a 13 to 19-digit credit card number.",
+      "cardExpiryFormat": "Expiry date must be in MM/YY format (e.g. 12/28).",
+      "cardExpired": "This credit card has expired. Please use a valid card.",
+      "cardCvcInvalid": "Security code (CVC) must be 3 or 4 digits."
+    },
+    "errors": {
+      "fixFields": "Please fix the highlighted fields before submitting.",
+      "stockInsufficient": "Some items in your cart have insufficient stock. Please return to your cart to adjust quantities.",
+      "emptyCart": "Your shopping cart is empty, so an order cannot be placed.",
+      "cardDeclined": "Your card was declined by the issuing bank. Your cart items have been kept—please try another card.",
+      "cardExpiryOrCvc": "Invalid card expiry date or security code. Please check and try again.",
+      "invalidCardNumber": "Invalid card number. Please enter a 13 to 19-digit card number.",
+      "checkFields": "Please check the form fields and try again.",
+      "createFailed": "Failed to place order ({detail})",
+      "backendDeclined": "Payment was declined by the issuing bank. Please try another card."
+    }
+  },
+  "Orders": {
+    "skeletonAria": "Loading order history",
+    "eyebrow": "Order History",
+    "heading": "Order History",
+    "totalCount": "{count, plural, one {# order} other {# orders}}",
+    "pageNotFoundAria": "Pagination out of range",
+    "pageNotFoundTitle": "No orders found on page {page}",
+    "pageNotFoundDescription": "This page number exceeds your order history. Return to page 1 to view all orders.",
+    "backToPageOne": "Back to Page 1",
+    "loadError": "Unable to load order history ({error}). Please verify that the backend API server is running.",
+    "emptyAria": "No orders yet",
+    "emptyTitle": "You have no orders yet",
+    "emptyDescription": "Once you complete your first checkout, you can track order totals, payment status, and item snapshots here.",
+    "listAria": "Order history list",
+    "placedAt": "Placed on: {date}",
+    "orderTotal": "Order Total",
+    "viewDetails": "View Details →",
+    "paginationAria": "Order pagination",
+    "paginationUnit": "orders",
+    "status": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    }
+  },
+  "OrderDetail": {
+    "skeletonAria": "Loading order details",
+    "backToOrders": "← Back to Order History",
+    "backToOrdersButton": "Back to Order History",
+    "eyebrow": "Order Detail",
+    "placedAt": "Placed on: {date}",
+    "notFoundAria": "Order not found",
+    "notFoundTitle": "Order Not Found",
+    "notFoundDescription": "Order \"{orderNo}\" does not exist, or you do not have permission to view it.",
+    "loadError": "Unable to load order details ({error}). Please verify that the backend API server is running.",
+    "itemsAria": "Order item details",
+    "itemsHeading": "Items Snapshot",
+    "itemsCount": "{count, plural, one {# item} other {# items}}",
+    "colorSizeMeta": "Color: {color} / Size: {size}",
+    "quantityMeta": "Qty: × {quantity}",
+    "paymentAria": "Payment snapshot",
+    "paymentHeading": "Payment Details",
+    "paymentMethod": "Method",
+    "cardNumber": "Card Number",
+    "transactionId": "Transaction ID",
+    "paidAt": "Paid At",
+    "noPayment": "No payment record.",
+    "orderTotal": "Order Total",
+    "shippingAria": "Shipping snapshot",
+    "shippingHeading": "Shipping Snapshot",
+    "recipient": "Recipient",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "ordersButton": "Order History",
+    "paymentMethods": {
+      "credit_card": "Credit Card"
+    }
+  }
+}

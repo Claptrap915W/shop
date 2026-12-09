@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import { cache } from 'react';
 import ProductVariantSelector from '@/components/ProductVariantSelector';
 import { Alert } from '@/components/ui/Alert';
@@ -14,18 +15,21 @@ const getProductDetail = cache((slug: string) => fetchProductDetail(slug));
 export async function generateMetadata({
   params,
 }: PageProps<'/products/[slug]'>): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, t] = await Promise.all([
+    params,
+    getTranslations('ProductDetailPage'),
+  ]);
   const result = await getProductDetail(slug);
 
   if (result.status === 404) {
     return {
-      title: '找不到商品',
+      title: t('notFoundTitle'),
     };
   }
 
   if (!result.data) {
     return {
-      title: '商品詳情',
+      title: t('fallbackTitle'),
     };
   }
 
@@ -33,14 +37,18 @@ export async function generateMetadata({
     title: result.data.name,
     description:
       result.data.description?.trim() ||
-      `瀏覽 NOVA Shop「${result.data.name}」的顏色、尺寸與即時庫存。`,
+      t('fallbackDescription', { name: result.data.name }),
   };
 }
 
 export default async function ProductDetailPage({
   params,
 }: PageProps<'/products/[slug]'>) {
-  const { slug } = await params;
+  const [{ slug }, t, tCommon] = await Promise.all([
+    params,
+    getTranslations('ProductDetailPage'),
+    getTranslations('Common'),
+  ]);
   const result = await getProductDetail(slug);
 
   if (result.status === 404) {
@@ -51,9 +59,12 @@ export default async function ProductDetailPage({
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-      <nav aria-label="麵包屑導覽" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+      <nav
+        aria-label={t('breadcrumbAria')}
+        className="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
+      >
         <Link href="/" className="transition-colors hover:text-foreground">
-          首頁
+          {t('home')}
         </Link>
         <span aria-hidden="true" className="text-muted-foreground/70">
           /
@@ -62,7 +73,7 @@ export default async function ProductDetailPage({
           href="/products"
           className="transition-colors hover:text-foreground"
         >
-          商品目錄
+          {t('catalog')}
         </Link>
         {product?.category && (
           <>
@@ -81,17 +92,17 @@ export default async function ProductDetailPage({
           /
         </span>
         <span aria-current="page" className="font-medium text-foreground">
-          {product?.name ?? '商品詳情'}
+          {product?.name ?? t('fallbackTitle')}
         </span>
       </nav>
 
       {result.error || !product ? (
         <div className="space-y-4">
           <Alert>
-            無法取得商品詳情（{result.error ?? '未知錯誤'}），請確認後端 API 服務是否已啟動。
+            {t('loadError', { error: result.error ?? tCommon('unknownError') })}
           </Alert>
           <ButtonLink href="/products" variant="secondary">
-            返回全部商品
+            {t('backToAll')}
           </ButtonLink>
         </div>
       ) : (

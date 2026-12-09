@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { PRODUCTS_PAGE_SIZE } from '@/lib/api';
 
 interface PaginationProps {
@@ -42,14 +43,17 @@ export default function Pagination({
   totalCount,
   pageSize = PRODUCTS_PAGE_SIZE,
   buildHref,
-  ariaLabel = '商品分頁',
-  unitLabel = '件商品',
+  ariaLabel,
+  unitLabel,
 }: PaginationProps) {
+  const t = useTranslations('Pagination');
   const totalPages = Math.ceil(totalCount / pageSize);
   if (totalPages <= 1) {
     return null;
   }
 
+  const resolvedAriaLabel = ariaLabel ?? t('defaultAria');
+  const resolvedUnitLabel = unitLabel ?? t('defaultUnit');
   const safeCurrent = Math.min(Math.max(1, currentPage), totalPages);
   const tokens = getPageTokens(safeCurrent, totalPages);
   const hasPrev = safeCurrent > 1;
@@ -57,11 +61,16 @@ export default function Pagination({
 
   return (
     <nav
-      aria-label={ariaLabel}
+      aria-label={resolvedAriaLabel}
       className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row"
     >
       <p className="text-xs text-muted-foreground">
-        第 {safeCurrent} / {totalPages} 頁（共 {totalCount} {unitLabel}）
+        {t('summary', {
+          current: safeCurrent,
+          totalPages,
+          totalCount,
+          unit: resolvedUnitLabel,
+        })}
       </p>
 
       <div className="flex flex-wrap items-center gap-1.5">
@@ -70,14 +79,14 @@ export default function Pagination({
             href={buildHref(safeCurrent - 1)}
             className="rounded-lg border border-input bg-surface px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
-            上一頁
+            {t('prev')}
           </Link>
         ) : (
           <span
             aria-disabled="true"
             className="cursor-not-allowed rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm font-medium text-muted-foreground/70"
           >
-            上一頁
+            {t('prev')}
           </span>
         )}
 
@@ -115,14 +124,14 @@ export default function Pagination({
             href={buildHref(safeCurrent + 1)}
             className="rounded-lg border border-input bg-surface px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
           >
-            下一頁
+            {t('next')}
           </Link>
         ) : (
           <span
             aria-disabled="true"
             className="cursor-not-allowed rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-sm font-medium text-muted-foreground/70"
           >
-            下一頁
+            {t('next')}
           </span>
         )}
       </div>

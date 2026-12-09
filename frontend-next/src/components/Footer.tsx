@@ -1,22 +1,24 @@
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 
 interface FooterLink {
-  label: string;
+  key: 'homeFeatured' | 'browseAll' | 'aboutBrand' | 'faqsLink' | 'shippingLink';
   href: string;
 }
 
 const SHOP_LINKS: readonly FooterLink[] = [
-  { label: '首頁精選', href: '/' },
-  { label: '瀏覽全部商品', href: '/products' },
+  { key: 'homeFeatured', href: '/' },
+  { key: 'browseAll', href: '/products' },
 ];
 
 const INFO_LINKS: readonly FooterLink[] = [
-  { label: '關於 NOVA Shop', href: '/about' },
-  { label: '常見問題 FAQs', href: '/faqs' },
-  { label: '運送與退換貨說明', href: '/shipping' },
+  { key: 'aboutBrand', href: '/about' },
+  { key: 'faqsLink', href: '/faqs' },
+  { key: 'shippingLink', href: '/shipping' },
 ];
 
-export default function Footer() {
+export default async function Footer() {
+  const t = await getTranslations('Footer');
   const year = new Date().getFullYear();
 
   return (
@@ -31,13 +33,13 @@ export default function Footer() {
               NOVA SHOP
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              簡約實穿的日常服飾選物店，提供清晰規格、即時庫存與安心售後體驗。
+              {t('tagline')}
             </p>
           </div>
 
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-              探索商品
+              {t('shopHeading')}
             </h2>
             <ul className="mt-3 space-y-2">
               {SHOP_LINKS.map((item) => (
@@ -46,7 +48,7 @@ export default function Footer() {
                     href={item.href}
                     className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    {item.label}
+                    {t(item.key)}
                   </Link>
                 </li>
               ))}
@@ -55,7 +57,7 @@ export default function Footer() {
 
           <div>
             <h2 className="text-xs font-semibold uppercase tracking-wider text-foreground">
-              顧客服務
+              {t('serviceHeading')}
             </h2>
             <ul className="mt-3 space-y-2">
               {INFO_LINKS.map((item) => (
@@ -64,7 +66,7 @@ export default function Footer() {
                     href={item.href}
                     className="text-sm text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    {item.label}
+                    {t(item.key)}
                   </Link>
                 </li>
               ))}
@@ -73,7 +75,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
-          © {year} NOVA Shop. All rights reserved.
+          {t('copyright', { year })}
         </div>
       </div>
     </footer>

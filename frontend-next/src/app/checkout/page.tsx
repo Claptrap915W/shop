@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import CheckoutView from '@/components/CheckoutView';
 import RequireAuth from '@/components/RequireAuth';
 
-export const metadata: Metadata = {
-  title: '結帳付款',
-  description: '確認收件資訊與模擬信用卡付款，完成 NOVA Shop 訂單。',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Metadata');
+  return {
+    title: t('checkoutTitle'),
+    description: t('checkoutDescription'),
+  };
+}
 
 export default function CheckoutPage() {
   return (

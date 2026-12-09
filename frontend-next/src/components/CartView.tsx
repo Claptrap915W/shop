@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -11,10 +12,15 @@ import type { CartItem } from '@/types/api';
 
 const SKELETON_ROWS = [1, 2] as const;
 
-function CartSkeleton() {
+type CartItemError =
+  | { kind: 'conflict'; available: number }
+  | { kind: 'update'; error: string }
+  | { kind: 'remove'; error: string };
+
+function CartSkeleton({ ariaLabel }: { ariaLabel: string }) {
   return (
     <div
-      aria-label="載入購物車中"
+      aria-label={ariaLabel}
       className="mt-8 grid animate-pulse grid-cols-1 gap-8 lg:grid-cols-[1fr_340px]"
     >
       <div className="space-y-4">
@@ -51,7 +57,7 @@ interface CartItemRowProps {
   item: CartItem;
   isMutating: boolean;
   isPending: boolean;
-  error?: string;
+  error?: CartItemError;
   onUpdateQuantity: (variantId: number, nextQuantity: number) => void;
   onRemove: (variantId: number) => void;
 }
@@ -64,8 +70,18 @@ function CartItemRow({
   onUpdateQuantity,
   onRemove,
 }: CartItemRowProps) {
+  const t = useTranslations('Cart');
+  const tCommon = useTranslations('Common');
   const imgSrc = toProxyMediaPath(item.image);
   const isMinQuantity = item.quantity <= 1;
+
+  const renderedError = error
+    ? error.kind === 'conflict'
+      ? t('stockConflict', { available: error.available })
+      : error.kind === 'update'
+        ? t('updateFailed', { error: error.error })
+        : t('removeFailed', { error: error.error })
+    : null;
 
   return (
     <article className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
@@ -81,7 +97,7 @@ function CartItemRow({
             />
           ) : (
             <div className="flex h-full items-center justify-center text-xs text-muted-foreground/70">
-              暫無圖片
+              {tCommon('noImage')}
             </div>
           )}
         </div>
@@ -93,10 +109,13 @@ function CartItemRow({
                 {item.product_name}
               </h2>
               <p className="text-xs text-muted-foreground">
-                顏色：{item.color?.name ?? '單一顏色'} ／ 尺寸：{item.size}
+                {t('colorSizeMeta', {
+                  color: item.color?.name ?? tCommon('singleColor'),
+                  size: item.size,
+                })}
               </p>
               <p className="text-xs text-muted-foreground/70">
-                SKU：{item.sku}
+                {tCommon('skuLabel', { sku: item.sku })}
               </p>
             </div>
 
@@ -105,7 +124,7 @@ function CartItemRow({
                 {formatPrice(item.subtotal)}
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                單價 {formatPrice(item.price)}
+                {t('unitPrice', { price: formatPrice(item.price) })}
               </p>
             </div>
           </div>
@@ -119,11 +138,9 @@ function CartItemRow({
                   onClick={() =>
                     onUpdateQuantity(item.variant_id, item.quantity - 1)
                   }
-                  aria-label="減少數量"
+                  aria-label={t('decreaseAria')}
                   title={
-                    isMinQuantity
-                      ? '數量已為 1，如需刪除請點選移除'
-                      : '減少數量'
+                    isMinQuantity ? t('decreaseMinTitle') : t('decreaseAria')
                   }
                   className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-sm font-semibold transition-colors ${
                     isMutating || isMinQuantity
@@ -147,8 +164,8 @@ function CartItemRow({
                   onClick={() =>
                     onUpdateQuantity(item.variant_id, item.quantity + 1)
                   }
-                  aria-label="增加數量"
-                  title="增加數量"
+                  aria-label={t('increaseAria')}
+                  title={t('increaseAria')}
                   className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border text-sm font-semibold transition-colors ${
                     isMutating
                       ? 'cursor-not-allowed border-border bg-muted/50 text-muted-foreground/70'
@@ -161,7 +178,7 @@ function CartItemRow({
 
               {isMinQuantity && (
                 <span className="text-xs text-muted-foreground/70">
-                  數量為 1，如需刪除請點移除
+                  {t('minQtyHint')}
                 </span>
               )}
             </div>
@@ -172,15 +189,15 @@ function CartItemRow({
               onClick={() => onRemove(item.variant_id)}
               className="text-xs font-medium text-muted-foreground underline underline-offset-4 transition-colors hover:text-destructive disabled:cursor-not-allowed disabled:text-muted-foreground/70"
             >
-              {isPending ? '處理中...' : '移除'}
+              {isPending ? t('removing') : t('remove')}
             </button>
           </div>
         </div>
       </div>
 
-      {error && (
+      {renderedError && (
         <Alert size="sm" className="mt-3 font-medium">
-          {error}
+          {renderedError}
         </Alert>
       )}
     </article>
@@ -200,20 +217,29 @@ function CartSummary({
   isMutating,
   onCheckoutClick,
 }: CartSummaryProps) {
+  const t = useTranslations('Cart');
+  const tCommon = useTranslations('Common');
+
   return (
     <aside
-      aria-label="購物車摘要"
+      aria-label={t('summaryAria')}
       className="space-y-5 rounded-2xl border border-border bg-surface p-6 lg:sticky lg:top-24"
     >
-      <h2 className="text-lg font-bold text-foreground">訂單摘要</h2>
+      <h2 className="text-lg font-bold text-foreground">
+        {t('summaryHeading')}
+      </h2>
 
       <dl className="space-y-3 border-b border-border pb-4 text-sm">
         <div className="flex items-center justify-between">
-          <dt className="text-muted-foreground">商品總件數</dt>
-          <dd className="font-medium text-foreground">{totalQuantity} 件</dd>
+          <dt className="text-muted-foreground">{t('totalItemsLabel')}</dt>
+          <dd className="font-medium text-foreground">
+            {t('totalItemsValue', { count: totalQuantity })}
+          </dd>
         </div>
         <div className="flex items-baseline justify-between pt-1">
-          <dt className="font-semibold text-foreground">總金額</dt>
+          <dt className="font-semibold text-foreground">
+            {t('totalPriceLabel')}
+          </dt>
           <dd className="text-xl font-bold text-foreground">
             {formatPrice(totalPrice)}
           </dd>
@@ -228,7 +254,7 @@ function CartSummary({
           onClick={onCheckoutClick}
           className="w-full"
         >
-          前往結帳
+          {t('checkoutButton')}
         </Button>
 
         <ButtonLink
@@ -237,7 +263,7 @@ function CartSummary({
           size="md"
           className="w-full"
         >
-          繼續購物
+          {tCommon('continueShopping')}
         </ButtonLink>
       </div>
     </aside>
@@ -245,6 +271,8 @@ function CartSummary({
 }
 
 export default function CartView() {
+  const t = useTranslations('Cart');
+  const tCommon = useTranslations('Common');
   const router = useRouter();
   const {
     cart,
@@ -257,7 +285,9 @@ export default function CartView() {
   } = useCart();
 
   const [pendingVariantId, setPendingVariantId] = useState<number | null>(null);
-  const [itemErrors, setItemErrors] = useState<Record<number, string>>({});
+  const [itemErrors, setItemErrors] = useState<Record<number, CartItemError>>(
+    {},
+  );
 
   const isMutating = pendingVariantId !== null;
 
@@ -283,14 +313,16 @@ export default function CartView() {
 
     if (result.error) {
       if (result.status === 409 && result.conflict) {
+        const available = result.conflict.available;
         setItemErrors((prev) => ({
           ...prev,
-          [variantId]: `庫存僅剩 ${result.conflict?.available} 件`,
+          [variantId]: { kind: 'conflict', available },
         }));
       } else {
+        const err = result.error;
         setItemErrors((prev) => ({
           ...prev,
-          [variantId]: `更新數量失敗（${result.error}）`,
+          [variantId]: { kind: 'update', error: err },
         }));
       }
     }
@@ -308,9 +340,10 @@ export default function CartView() {
     setPendingVariantId(null);
 
     if (result.error && result.status !== 404) {
+      const err = result.error;
       setItemErrors((prev) => ({
         ...prev,
-        [variantId]: `移除商品失敗（${result.error}）`,
+        [variantId]: { kind: 'remove', error: err },
       }));
     }
   }
@@ -321,56 +354,54 @@ export default function CartView() {
     <>
       <header className="border-b border-border pb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Shopping Cart
+          {t('eyebrow')}
         </p>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            購物車
+            {t('heading')}
           </h1>
           {!isLoading && totalQuantity > 0 && (
             <span className="text-sm font-medium text-muted-foreground">
-              共 {totalQuantity} 件商品
+              {t('totalCount', { count: totalQuantity })}
             </span>
           )}
         </div>
       </header>
 
       {isLoading ? (
-        <CartSkeleton />
+        <CartSkeleton ariaLabel={t('skeletonAria')} />
       ) : !cart && cartError ? (
         <div className="mt-8 space-y-4">
-          <Alert>
-            無法取得購物車內容（{cartError}），請確認後端 API 服務是否已啟動。
-          </Alert>
+          <Alert>{t('loadError', { error: cartError })}</Alert>
           <Button
             type="button"
             variant="secondary"
             onClick={() => void refreshCart()}
           >
-            重新整理
+            {tCommon('retry')}
           </Button>
         </div>
       ) : items.length === 0 ? (
         <section
-          aria-label="空購物車提示"
+          aria-label={t('emptyAria')}
           className="mt-8 rounded-2xl border border-dashed border-border bg-muted/50 px-6 py-16 text-center"
         >
           <h2 className="text-lg font-semibold text-foreground">
-            你的購物車目前是空的
+            {t('emptyTitle')}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            還沒挑選心儀的日常單品嗎？快到商品目錄探索最新上架款式與尺寸庫存吧。
+            {t('emptyDescription')}
           </p>
           <div className="mt-6 flex justify-center">
             <ButtonLink href="/products" size="lg">
-              去逛逛
+              {tCommon('startShopping')}
             </ButtonLink>
           </div>
         </section>
       ) : (
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
           {/* 左側：購物車商品列表 */}
-          <section aria-label="購物車商品清單" className="space-y-4">
+          <section aria-label={t('itemsAria')} className="space-y-4">
             {items.map((item) => (
               <CartItemRow
                 key={item.variant_id}

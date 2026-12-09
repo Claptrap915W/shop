@@ -1,0 +1,585 @@
+{
+  "Metadata": {
+    "rootDescription": "NOVA Shop 現代服飾選物電商，提供簡約日常穿搭與即時庫存探索。",
+    "aboutTitle": "關於我們",
+    "aboutDescription": "認識 NOVA Shop 的設計理念、布料挑選標準與顧客服務承諾。",
+    "faqsTitle": "常見問題",
+    "faqsDescription": "查詢 NOVA Shop 訂購流程、尺碼挑選、庫存狀態、運送時間與退換貨常見問題。",
+    "shippingTitle": "運送與退換貨說明",
+    "shippingDescription": "了解 NOVA Shop 的配送方式、運費標準、出貨時效與 14 天退換貨申請流程。",
+    "productsTitle": "全部商品",
+    "productsDescription": "依分類、關鍵字、價格區間探索 NOVA Shop 全部上架服飾商品。",
+    "cartTitle": "購物車",
+    "cartDescription": "檢視已選購的服飾規格、調整數量或前往結帳。",
+    "checkoutTitle": "結帳付款",
+    "checkoutDescription": "確認收件資訊與模擬信用卡付款，完成 NOVA Shop 訂單。",
+    "dashboardTitle": "會員中心",
+    "dashboardDescription": "檢視 NOVA Shop 會員基本資訊、目前積分、VIP 等級與收藏統計。",
+    "favouritesTitle": "我的收藏",
+    "favouritesDescription": "檢視並管理你收藏的 NOVA Shop 服飾單品。",
+    "loginTitle": "會員登入",
+    "loginDescription": "登入 NOVA Shop 會員帳號，查看我的收藏、積分與 VIP 等級。",
+    "registerTitle": "註冊會員",
+    "registerDescription": "註冊 NOVA Shop 會員帳號，收藏喜愛服飾並累積會員積分。",
+    "ordersTitle": "歷史訂單",
+    "ordersDescription": "查詢你在 NOVA Shop 的所有歷史訂單狀態與消費紀錄。",
+    "orderDetailTitle": "訂單 {orderNo}",
+    "orderDetailDescription": "檢視 NOVA Shop 訂單 {orderNo} 的商品快照、收件資訊與付款紀錄。"
+  },
+  "Common": {
+    "noImage": "暫無圖片",
+    "noImageShort": "無圖",
+    "singleColor": "單一顏色",
+    "retry": "重新整理",
+    "unknownError": "未知錯誤",
+    "tryAgainLater": "請稍後再試",
+    "startShopping": "去逛逛",
+    "continueShopping": "繼續購物",
+    "skuLabel": "SKU：{sku}"
+  },
+  "Navbar": {
+    "mainNavAria": "主導覽列",
+    "mobileNavAria": "手機導覽列",
+    "home": "首頁",
+    "products": "全部商品",
+    "about": "關於我們",
+    "faqs": "常見問題",
+    "shipping": "運送與退換貨",
+    "searchPlaceholder": "搜尋商品、顏色、SKU...",
+    "searchAria": "搜尋商品",
+    "mobileSearchAria": "手機版搜尋商品",
+    "searchButton": "搜尋",
+    "cart": "購物車",
+    "cartAriaEmpty": "購物車",
+    "cartAriaWithCount": "購物車，目前有 {count} 件商品",
+    "favourites": "我的收藏",
+    "favouritesAriaEmpty": "我的收藏",
+    "favouritesAriaWithCount": "我的收藏，目前有 {count} 件商品",
+    "orders": "歷史訂單",
+    "dashboard": "會員中心",
+    "logout": "登出",
+    "loggingOut": "登出中...",
+    "login": "登入",
+    "register": "註冊",
+    "toggleMenuAria": "切換手機選單",
+    "menu": "選單",
+    "close": "關閉",
+    "switchToEnAria": "切換至英文介面（Switch to English）",
+    "switchToZhAria": "切換至繁體中文介面（Switch to Traditional Chinese）"
+  },
+  "Footer": {
+    "tagline": "簡約實穿的日常服飾選物店，提供清晰規格、即時庫存與安心售後體驗。",
+    "shopHeading": "探索商品",
+    "homeFeatured": "首頁精選",
+    "browseAll": "瀏覽全部商品",
+    "serviceHeading": "顧客服務",
+    "aboutBrand": "關於 NOVA Shop",
+    "faqsLink": "常見問題 FAQs",
+    "shippingLink": "運送與退換貨說明",
+    "copyright": "© {year} NOVA Shop. All rights reserved."
+  },
+  "Pagination": {
+    "defaultAria": "商品分頁",
+    "defaultUnit": "件商品",
+    "summary": "第 {current} / {totalPages} 頁（共 {totalCount} {unit}）",
+    "prev": "上一頁",
+    "next": "下一頁"
+  },
+  "HomePage": {
+    "seasonBadge": "NOVA SHOP · NEW SEASON",
+    "liveCountBadge": "全館現正上架 {count} 款商品",
+    "heroTitleLine1": "為日常穿搭打造的",
+    "heroTitleLine2": "簡約機能選物",
+    "heroSubtitle": "嚴選耐穿布料與俐落版型，搭配清楚透明的顏色、尺寸與庫存資訊，讓你輕鬆找到每天都想穿出門的基礎單品。",
+    "browseAllCta": "瀏覽全部商品",
+    "aboutCta": "認識品牌理念",
+    "categoriesAria": "熱門分類",
+    "categoriesHeading": "依分類探索",
+    "allFiltersLink": "全部篩選 →",
+    "allProductsPill": "全部商品",
+    "featuredAria": "精選商品",
+    "featuredHeading": "精選上架商品",
+    "featuredSubtitle": "最新同步商店目錄，點擊商品即可檢視完整顏色與尺寸資訊。",
+    "viewAllLink": "查看全部 →",
+    "loadError": "目前無法取得商品資料（{error}），請確認後端 API 服務是否已啟動。",
+    "emptyTitle": "目前尚未上架任何精選商品",
+    "emptyDescription": "歡迎稍後再回來看看，或先瀏覽我們的品牌與購物說明。",
+    "serviceAria": "購物服務承諾",
+    "highlights": {
+      "fastDelivery": {
+        "title": "快速本地配送",
+        "description": "現貨 1 – 2 個工作天內寄出，香港本地消費滿 HK$ 500 即享免運優惠。",
+        "cta": "查看配送方式"
+      },
+      "liveStock": {
+        "title": "即時規格與庫存",
+        "description": "每款服飾清楚呈現顏色、尺寸與即時庫存數量，避免下單後臨時缺貨。",
+        "cta": "立即挑選商品"
+      },
+      "easyReturns": {
+        "title": "14 天安心退換",
+        "description": "吊牌完整且未經穿戴下水，簽收後 14 天內皆可申請退貨或更換尺碼。",
+        "cta": "閱讀常見問題"
+      }
+    }
+  },
+  "AboutPage": {
+    "eyebrow": "About NOVA Shop",
+    "heading": "為日常而生的簡約服飾選物",
+    "intro": "NOVA Shop 創立於香港，致力於以合理的價格提供高品質基礎款與季節選品。我們相信好衣服不該讓人花時間煩惱搭配，而是穿上就能自在出門的日常夥伴。",
+    "valuesAria": "品牌理念",
+    "values": {
+      "dailyFit": {
+        "title": "耐穿日常剪裁",
+        "description": "捨棄過度裝飾，專注於俐落版型與舒適肩線，讓每一件單品都能輕鬆融入通勤與週末穿搭。"
+      },
+      "transparentStock": {
+        "title": "透明規格與庫存",
+        "description": "每款服飾皆標示清楚的顏色、尺寸與即時庫存狀態，挑選商品不再需要來回私訊確認。"
+      },
+      "afterSales": {
+        "title": "安心售後保障",
+        "description": "提供清楚透明的配送時程與 14 天鑑賞期退換貨機制，讓線上選購服飾與門市試穿一樣放心。"
+      }
+    },
+    "ctaTitle": "準備好挑選你的日常單品了嗎？",
+    "ctaDescription": "前往商品目錄，依分類、關鍵字與預算快速找到合適款式。",
+    "ctaButton": "瀏覽全部商品"
+  },
+  "FaqsPage": {
+    "eyebrow": "Frequently Asked Questions",
+    "heading": "常見問題",
+    "intro": "整理購物前最常遇到的疑問，點擊下方題目即可展開完整解答。",
+    "items": {
+      "stock": {
+        "question": "如何確認商品的顏色與尺寸是否還有現貨？",
+        "answer": "進入商品詳情頁後選擇喜愛的顏色，頁面會即時列出對應尺寸的現貨狀態；缺貨尺寸會反灰無法點選，庫存少於 3 件時也會提前提示。"
+      },
+      "dispatch": {
+        "question": "下單後多久會安排出貨？",
+        "answer": "現貨訂單於付款確認後 1 至 2 個工作天內完成包裝寄出，香港本地配送通常於寄出後 1 至 3 個工作天送達。"
+      },
+      "guestCart": {
+        "question": "未註冊會員可以先將商品加入購物車嗎？",
+        "answer": "可以。訪客狀態下即可自由瀏覽並將商品加入購物車，待準備結帳或管理收藏與訂單紀錄時再登入或註冊會員。"
+      },
+      "returns": {
+        "question": "收到商品後如果不合身，可以申請退換貨嗎？",
+        "answer": "只要商品保持吊牌完整、未下水且無穿戴痕跡，自簽收日起 14 天內皆可申請退換貨，詳細規則請見運送與退換貨說明頁。"
+      },
+      "search": {
+        "question": "可以使用哪些方式搜尋想找的商品？",
+        "answer": "您可以透過頂部搜尋欄或商品頁的篩選條件，輸入商品名稱、顏色、尺寸、SKU 編號，或搭配分類與價格區間快速篩選。"
+      }
+    },
+    "shippingPrompt": "想了解詳細運費、配送時效與退換貨流程？",
+    "shippingButton": "查看運送與退換貨說明"
+  },
+  "ShippingPage": {
+    "eyebrow": "Shipping & Returns",
+    "heading": "運送與退換貨說明",
+    "intro": "所有現貨訂單皆於確認付款後 1 – 2 個工作天內安排出貨，以下為配送選項與售後規範。",
+    "methodsAria": "配送方式",
+    "methodsHeading": "配送方式與時效",
+    "etaPrefix": "預計送達：{eta}",
+    "options": {
+      "standard": {
+        "name": "香港本地標準配送",
+        "eta": "出貨後 1 – 3 個工作天",
+        "fee": "HK$ 35（滿 HK$ 500 免運）",
+        "note": "支援住宅、工商地址及指定智能櫃／自取點。"
+      },
+      "express": {
+        "name": "特快配送",
+        "eta": "出貨後 1 個工作天內",
+        "fee": "HK$ 75",
+        "note": "每日下午 2:00 前完成付款之現貨訂單當日優先安排寄出。"
+      },
+      "pickup": {
+        "name": "指定門市自取",
+        "eta": "備貨通知後 14 天內取件",
+        "fee": "免運費",
+        "note": "收到取貨通知後出示訂單編號即可領取。"
+      }
+    },
+    "returnsAria": "退換貨政策",
+    "returnsHeading": "14 天鑑賞期與退換貨須知",
+    "rules": {
+      "window": "自商品簽收日起 14 天內，如尺碼不合或商品有瑕疵，皆可申請一次退貨或換貨。",
+      "condition": "退換商品須保持全新狀態：未下水、無異味與穿戴痕跡，且原始吊牌與包裝完整。",
+      "hygiene": "基於衛生考量，貼身衣物與已拆封配件恕不接受非瑕疵因素之退換貨。",
+      "refund": "退貨商品經倉儲檢驗無誤後，款項將於 5 – 7 個工作天內退回原付款方式。"
+    },
+    "startShopping": "開始逛逛商品",
+    "backToFaqs": "回到常見問題"
+  },
+  "ProductsPage": {
+    "eyebrow": "Catalog",
+    "allProducts": "全部商品",
+    "totalCount": "共 {count} 件商品",
+    "resultsAria": "商品搜尋結果",
+    "chipCategory": "分類：{name}",
+    "chipKeyword": "關鍵字：{q}",
+    "chipMin": "最低 HK$ {min}",
+    "chipMax": "最高 HK$ {max}",
+    "resetFilters": "重設條件",
+    "loadError": "無法取得商品清單（{error}），請確認後端 API 服務是否已啟動。",
+    "pageOutOfRangeTitle": "頁碼超出範圍",
+    "pageOutOfRangeDescription": "目前條件下找不到此頁內容，請回到第 1 頁重新瀏覽。",
+    "backToPageOne": "回到第 1 頁",
+    "emptyTitle": "找不到符合條件的商品",
+    "emptyDescription": "請嘗試更換關鍵字、放寬價格區間，或回到全部商品重新瀏覽。",
+    "browseAll": "瀏覽全部商品",
+    "paginationAria": "商品分頁",
+    "paginationUnit": "件商品"
+  },
+  "ProductFilters": {
+    "asideAria": "商品篩選條件",
+    "keywordLabel": "關鍵字搜尋",
+    "keywordPlaceholder": "名稱、顏色、尺寸、SKU...",
+    "priceRangeLabel": "價格區間（HK$）",
+    "minPlaceholder": "最低價",
+    "minAria": "最低價格",
+    "maxPlaceholder": "最高價",
+    "maxAria": "最高價格",
+    "apply": "套用篩選",
+    "clear": "清除篩選",
+    "categoriesHeading": "商品分類",
+    "allCategories": "全部分類"
+  },
+  "ProductDetailPage": {
+    "notFoundTitle": "找不到商品",
+    "fallbackTitle": "商品詳情",
+    "fallbackDescription": "瀏覽 NOVA Shop「{name}」的顏色、尺寸與即時庫存。",
+    "breadcrumbAria": "麵包屑導覽",
+    "home": "首頁",
+    "catalog": "商品目錄",
+    "loadError": "無法取得商品詳情（{error}），請確認後端 API 服務是否已啟動。",
+    "backToAll": "返回全部商品"
+  },
+  "ProductNotFound": {
+    "eyebrow": "404 · Not Found",
+    "heading": "找不到此商品",
+    "description": "此商品可能已下架、更名或網址不存在，歡迎回到商品目錄挑選其他日常款式。",
+    "backToAll": "返回全部商品",
+    "backToHome": "回到首頁"
+  },
+  "ProductGallery": {
+    "thumbnailsAria": "商品圖片縮圖",
+    "viewImageAria": "檢視第 {index} 張商品圖片"
+  },
+  "ProductVariantSelector": {
+    "noVariants": "此商品目前尚未設定顏色與尺寸規格，暫時無法訂購。",
+    "colorLabel": "顏色：",
+    "notSelected": "未選擇",
+    "sizeLabel": "尺寸：",
+    "selectSizePlaceholder": "請先選擇尺寸",
+    "allOutOfStock": "目前全規格皆已售完",
+    "colorOutOfStock": "此顏色目前全尺碼缺貨，請改選其他顏色",
+    "selectSizeHint": "請先選擇尺寸以查看庫存與加入購物車",
+    "lowStock": "僅剩 {stock} 件，欲購從速",
+    "inStock": "現貨供應（剩餘 {stock} 件）",
+    "soldOutButton": "商品已售完",
+    "addingButton": "處理中...",
+    "addToCartButton": "加入購物車",
+    "addedSuccess": "已加入購物車",
+    "goToCartArrow": "前往購物車 →",
+    "stockConflict": "庫存僅剩 {available} 件（購物車內數量已達庫存上限）",
+    "goToCart": "前往購物車",
+    "addFailed": "加入購物車失敗（{message}）",
+    "descriptionHeading": "商品說明",
+    "noDescription": "暫無商品詳細說明。"
+  },
+  "Favourites": {
+    "skeletonAria": "載入收藏清單中",
+    "eyebrow": "Favourites",
+    "heading": "我的收藏",
+    "totalCount": "共 {count} 件收藏商品",
+    "loadFallbackError": "無法取得收藏清單",
+    "loadError": "無法取得收藏清單（{error}），請確認後端 API 服務是否已啟動。",
+    "emptyAria": "空收藏清單提示",
+    "emptyTitle": "目前還沒有收藏的商品",
+    "emptyDescription": "瀏覽商品目錄或商品詳情頁時，點擊愛心圖示即可將喜愛的單品加入收藏清單。",
+    "listAria": "收藏商品列表",
+    "button": {
+      "processing": "處理中...",
+      "saved": "已收藏",
+      "save": "加入收藏",
+      "removeTitle": "取消收藏",
+      "addTitle": "加入收藏",
+      "removeAria": "取消收藏 {name}",
+      "addAria": "加入收藏 {name}"
+    }
+  },
+  "Cart": {
+    "skeletonAria": "載入購物車中",
+    "eyebrow": "Shopping Cart",
+    "heading": "購物車",
+    "totalCount": "共 {count} 件商品",
+    "loadError": "無法取得購物車內容（{error}），請確認後端 API 服務是否已啟動。",
+    "emptyAria": "空購物車提示",
+    "emptyTitle": "你的購物車目前是空的",
+    "emptyDescription": "還沒挑選心儀的日常單品嗎？快到商品目錄探索最新上架款式與尺寸庫存吧。",
+    "itemsAria": "購物車商品清單",
+    "colorSizeMeta": "顏色：{color} ／ 尺寸：{size}",
+    "unitPrice": "單價 {price}",
+    "decreaseAria": "減少數量",
+    "decreaseMinTitle": "數量已為 1，如需刪除請點選移除",
+    "increaseAria": "增加數量",
+    "minQtyHint": "數量為 1，如需刪除請點移除",
+    "removing": "處理中...",
+    "remove": "移除",
+    "stockConflict": "庫存僅剩 {available} 件",
+    "updateFailed": "更新數量失敗（{error}）",
+    "removeFailed": "移除商品失敗（{error}）",
+    "summaryAria": "購物車摘要",
+    "summaryHeading": "訂單摘要",
+    "totalItemsLabel": "商品總件數",
+    "totalItemsValue": "{count} 件",
+    "totalPriceLabel": "總金額",
+    "checkoutButton": "前往結帳"
+  },
+  "RequireAuth": {
+    "verifyingAria": "驗證登入狀態中"
+  },
+  "Login": {
+    "skeletonAria": "載入登入表單中",
+    "sectionAria": "會員登入表單",
+    "eyebrow": "Member Login",
+    "heading": "會員登入",
+    "subtitle": "登入後即可管理收藏清單、查看會員積分與 VIP 等級。",
+    "usernameLabel": "帳號（Username）",
+    "usernamePlaceholder": "請輸入會員帳號",
+    "passwordLabel": "密碼",
+    "passwordPlaceholder": "請輸入密碼",
+    "submit": "登入",
+    "submitting": "登入中...",
+    "noAccount": "還沒有帳號？",
+    "registerLink": "立即註冊",
+    "errors": {
+      "missingCredentials": "請輸入帳號與密碼。",
+      "invalidCredentials": "帳號或密碼錯誤，請重新確認後再試。",
+      "failed": "登入失敗（{detail}）"
+    }
+  },
+  "Register": {
+    "skeletonAria": "載入註冊表單中",
+    "sectionAria": "會員註冊表單",
+    "eyebrow": "Create Account",
+    "heading": "註冊會員",
+    "subtitle": "建立 NOVA Shop 帳號，即時收藏喜愛商品並累積會員積分。",
+    "usernameLabel": "帳號（Username）",
+    "usernamePlaceholder": "請輸入英數字帳號",
+    "emailLabel": "電子郵件（Email）",
+    "emailPlaceholder": "you@example.com",
+    "password1Label": "密碼",
+    "password1Placeholder": "至少 8 碼，建議包含英數與符號",
+    "password2Label": "確認密碼",
+    "password2Placeholder": "請再次輸入相同密碼",
+    "submit": "註冊並登入",
+    "submitting": "建立帳號中...",
+    "hasAccount": "已經有帳號了？",
+    "loginLink": "前往登入",
+    "errors": {
+      "failed": "註冊失敗（{detail}）",
+      "usernameExists": "此帳號已被使用，請改用其他帳號。",
+      "passwordMismatch": "兩次輸入的密碼不一致。",
+      "passwordTooShort": "密碼長度不足，至少需包含 8 個字元。",
+      "passwordTooCommon": "此密碼過於常見，請改用更安全的密碼。",
+      "passwordNumeric": "密碼不可全為數字，請混合英文字母或符號。",
+      "invalidEmail": "請輸入正確的電子郵件格式。",
+      "required": "此欄位為必填。"
+    }
+  },
+  "Dashboard": {
+    "eyebrow": "Member Dashboard",
+    "welcome": "歡迎回來，{username}",
+    "logout": "登出帳號",
+    "loggingOut": "登出中...",
+    "vipSectionAria": "VIP 等級與積分進度",
+    "currentPointsLabel": "目前會員積分",
+    "pointsUnit": "積分",
+    "currentTierLabel": "目前 VIP 等級",
+    "nextTierProgress": "再累積 <accent>{remaining}</accent> 積分即可升級 {nextTier}",
+    "pointsFraction": "{current} / {target} 積分（{percent}%）",
+    "maxTierCongrats": "恭喜！你已達成最高等級 {tier}",
+    "maxTierThreshold": "門檻 10,000 積分（100%）",
+    "progressAria": "VIP 升級進度",
+    "currentBadge": "目前",
+    "reachedBadge": "已達成",
+    "tierMinPoints": "{points} 積分起",
+    "tiers": {
+      "normal": {
+        "label": "一般會員",
+        "code": "Regular Member"
+      },
+      "silver": {
+        "label": "銀卡會員",
+        "code": "Silver Member"
+      },
+      "gold": {
+        "label": "金卡會員",
+        "code": "Gold Member"
+      },
+      "diamond": {
+        "label": "鑽石會員",
+        "code": "Diamond Member"
+      }
+    },
+    "profileSectionAria": "會員基本資訊",
+    "profileHeading": "會員基本資訊",
+    "usernameLabel": "會員帳號",
+    "emailLabel": "電子郵件",
+    "phoneLabel": "聯絡電話",
+    "addressLabel": "收件地址",
+    "notProvided": "尚未填寫",
+    "quickSectionAria": "收藏統計與快速入口",
+    "quickHeading": "收藏與快速入口",
+    "savedItemsLabel": "已收藏商品",
+    "cartItemsLabel": "購物車商品",
+    "itemUnit": "件",
+    "ordersButton": "歷史訂單",
+    "favouritesButton": "我的收藏",
+    "cartButton": "購物車",
+    "productsButton": "瀏覽商品"
+  },
+  "Checkout": {
+    "skeletonAria": "載入結帳資訊中",
+    "eyebrow": "Checkout",
+    "heading": "結帳付款",
+    "backToCart": "返回購物車",
+    "successAria": "訂單建立成功",
+    "paymentSuccess": "付款成功",
+    "orderCreatedTitle": "訂單 {orderNo} 已建立",
+    "redirectingHint": "正在為你前往訂單詳情頁面並同步會員積分...",
+    "cartLoadError": "無法取得購物車內容（{error}），請確認後端 API 服務是否已啟動。",
+    "emptyAria": "空購物車提示",
+    "emptyTitle": "你的購物車目前是空的",
+    "emptyDescription": "請先將想購買的商品加入購物車，再回來完成結帳付款。",
+    "viewOrders": "查看歷史訂單",
+    "stockIssueLine": "{product}：欲購 {requested} 件，目前庫存僅剩 {available} 件",
+    "adjustCartButton": "返回購物車調整數量",
+    "shipping": {
+      "sectionAria": "收件資訊",
+      "heading": "收件資訊",
+      "subtitle": "已為你自動預填會員資料，下單後將作為本筆訂單的收件快照保存。",
+      "fullNameLabel": "收件人姓名",
+      "fullNamePlaceholder": "請輸入收件人姓名",
+      "emailLabel": "電子郵件（Email）",
+      "emailPlaceholder": "you@example.com",
+      "phoneLabel": "聯絡電話",
+      "phonePlaceholder": "例如 9123 4567 或 0912345678",
+      "addressLabel": "收件地址",
+      "addressPlaceholder": "請輸入完整收件地址"
+    },
+    "payment": {
+      "sectionAria": "付款資訊",
+      "heading": "信用卡付款",
+      "subtitle": "模擬付款環境，系統僅記錄卡號末四碼，不會儲存完整卡號或安全碼。",
+      "cardNumberLabel": "信用卡卡號",
+      "cardNumberPlaceholder": "4111 1111 1111 1111",
+      "cardExpiryLabel": "有效期限（MM/YY）",
+      "cardExpiryPlaceholder": "12/28",
+      "cardCvcLabel": "安全碼（CVC）",
+      "cardCvcPlaceholder": "123",
+      "testCardHint": "測試提示：輸入任意未過期卡號（例：<code>4111 1111 1111 1111</code>）即可模擬付款成功；輸入末四碼為 <strongCode>0002</strongCode>（例：<code>4111 1111 1111 0002</code>）可測試發卡行拒付並保留購物車。",
+      "backToCartEdit": "← 返回購物車修改",
+      "submit": "確認並付款",
+      "submitting": "處理付款中..."
+    },
+    "summary": {
+      "asideAria": "結帳訂單摘要",
+      "heading": "訂單摘要",
+      "itemCount": "共 {count} 件",
+      "shippingFeeLabel": "運費",
+      "freeShipping": "免運費",
+      "estimatedPointsLabel": "預計獲得會員積分",
+      "estimatedPointsValue": "+{points} 積分",
+      "totalDueLabel": "應付總額"
+    },
+    "validation": {
+      "fullNameRequired": "請填寫收件人姓名。",
+      "fullNameTooLong": "收件人姓名不可超過 150 字。",
+      "emailRequired": "請填寫電子郵件。",
+      "emailInvalid": "請輸入正確的電子郵件格式。",
+      "phoneRequired": "請填寫聯絡電話。",
+      "phoneTooLong": "聯絡電話不可超過 20 字。",
+      "addressRequired": "請填寫收件地址。",
+      "cardNumberInvalid": "請輸入 13 至 19 位數字信用卡卡號。",
+      "cardExpiryFormat": "有效期限格式需為 MM/YY（例如 12/28）。",
+      "cardExpired": "此信用卡已過期，請更換有效卡片。",
+      "cardCvcInvalid": "安全碼（CVC）需為 3 至 4 位數字。"
+    },
+    "errors": {
+      "fixFields": "請先修正表單中標示的欄位內容後再送出。",
+      "stockInsufficient": "部分商品庫存不足，請先返回購物車調整數量後再試。",
+      "emptyCart": "你的購物車目前是空的，無法建立訂單。",
+      "cardDeclined": "信用卡交易遭發卡銀行拒絕，購物車商品已為你保留，請更換其他卡號後再試。",
+      "cardExpiryOrCvc": "信用卡有效期限或安全碼有誤，請重新確認。",
+      "invalidCardNumber": "信用卡卡號格式不正確，請輸入 13 至 19 位數字卡號。",
+      "checkFields": "請檢查表單欄位輸入內容後再試。",
+      "createFailed": "建立訂單失敗（{detail}）",
+      "backendDeclined": "發卡銀行拒絕此筆交易，請更換其他信用卡。"
+    }
+  },
+  "Orders": {
+    "skeletonAria": "載入歷史訂單中",
+    "eyebrow": "Order History",
+    "heading": "歷史訂單",
+    "totalCount": "共 {count} 筆訂單",
+    "pageNotFoundAria": "分頁不存在提示",
+    "pageNotFoundTitle": "找不到第 {page} 頁的訂單紀錄",
+    "pageNotFoundDescription": "目前頁碼超出歷史訂單總頁數，請返回第一頁檢視所有訂單。",
+    "backToPageOne": "返回第一頁",
+    "loadError": "無法取得歷史訂單（{error}），請確認後端 API 服務是否已啟動。",
+    "emptyAria": "尚無訂單提示",
+    "emptyTitle": "目前尚無任何訂單紀錄",
+    "emptyDescription": "完成第一筆結帳後，你可以在這裡隨時追蹤訂單金額、付款狀態與商品明細快照。",
+    "listAria": "歷史訂單列表",
+    "placedAt": "下單時間：{date}",
+    "orderTotal": "訂單金額",
+    "viewDetails": "查看詳情 →",
+    "paginationAria": "訂單分頁",
+    "paginationUnit": "筆訂單",
+    "status": {
+      "paid": "已付款",
+      "pending": "待付款",
+      "failed": "付款失敗",
+      "cancelled": "已取消"
+    }
+  },
+  "OrderDetail": {
+    "skeletonAria": "載入訂單詳情中",
+    "backToOrders": "← 返回歷史訂單",
+    "backToOrdersButton": "返回歷史訂單",
+    "eyebrow": "Order Detail",
+    "placedAt": "下單時間：{date}",
+    "notFoundAria": "找不到訂單提示",
+    "notFoundTitle": "找不到此筆訂單",
+    "notFoundDescription": "訂單編號「{orderNo}」不存在，或你不具備檢視此筆訂單的權限。",
+    "loadError": "無法取得訂單詳情（{error}），請確認後端 API 服務是否已啟動。",
+    "itemsAria": "訂單商品明細",
+    "itemsHeading": "商品快照明細",
+    "itemsCount": "共 {count} 項商品",
+    "colorSizeMeta": "顏色：{color} ／ 尺寸：{size}",
+    "quantityMeta": "數量：× {quantity}",
+    "paymentAria": "付款資訊快照",
+    "paymentHeading": "付款資訊",
+    "paymentMethod": "付款方式",
+    "cardNumber": "信用卡卡號",
+    "transactionId": "交易編號",
+    "paidAt": "付款時間",
+    "noPayment": "尚無付款紀錄。",
+    "orderTotal": "訂單總額",
+    "shippingAria": "收件資訊快照",
+    "shippingHeading": "收件資訊快照",
+    "recipient": "收件人",
+    "email": "電子郵件",
+    "phone": "聯絡電話",
+    "address": "收件地址",
+    "ordersButton": "歷史訂單",
+    "paymentMethods": {
+      "credit_card": "信用卡"
+    }
+  }
+}

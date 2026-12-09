@@ -2,11 +2,13 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { OrderStatusBadge } from '@/components/ui/OrderStatusBadge';
 import { useAuth } from '@/context/AuthContext';
+import { resolveAppLocale } from '@/i18n/config';
 import {
   fetchOrderDetail,
   formatDateTime,
@@ -26,10 +28,10 @@ interface OrderDetailFetchState {
   error: string | null;
 }
 
-function OrderDetailSkeleton() {
+function OrderDetailSkeleton({ ariaLabel }: { ariaLabel: string }) {
   return (
     <div
-      aria-label="載入訂單詳情中"
+      aria-label={ariaLabel}
       className="mt-8 grid animate-pulse grid-cols-1 gap-8 lg:grid-cols-[1fr_340px]"
     >
       <div className="space-y-4 rounded-2xl border border-border bg-surface p-6">
@@ -68,6 +70,9 @@ function OrderDetailSkeleton() {
 }
 
 export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
+  const t = useTranslations('OrderDetail');
+  const tCommon = useTranslations('Common');
+  const locale = resolveAppLocale(useLocale());
   const { refreshProfile } = useAuth();
   const [reloadTick, setReloadTick] = useState(0);
   const requestKey = `${orderNo}:${reloadTick}`;
@@ -112,6 +117,12 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
   const isLoading = state.loadedKey !== requestKey;
   const order = state.order;
 
+  const paymentMethodLabel = order?.payment
+    ? order.payment.method === 'credit_card'
+      ? t('paymentMethods.credit_card')
+      : order.payment.method_display || order.payment.method
+    : '';
+
   return (
     <>
       <div className="mb-4">
@@ -119,13 +130,13 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
           href="/orders"
           className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
-          ← 返回歷史訂單
+          {t('backToOrders')}
         </Link>
       </div>
 
       <header className="border-b border-border pb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Order Detail
+          {t('eyebrow')}
         </p>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -136,35 +147,37 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
           </div>
           {order && (
             <p className="text-sm text-muted-foreground">
-              下單時間：{formatDateTime(order.created_at)}
+              {t('placedAt', {
+                date: formatDateTime(order.created_at, locale),
+              })}
             </p>
           )}
         </div>
       </header>
 
       {isLoading ? (
-        <OrderDetailSkeleton />
+        <OrderDetailSkeleton ariaLabel={t('skeletonAria')} />
       ) : state.status === 404 ? (
         <section
-          aria-label="找不到訂單提示"
+          aria-label={t('notFoundAria')}
           className="mt-8 rounded-2xl border border-dashed border-border bg-muted/50 px-6 py-16 text-center"
         >
           <h2 className="text-lg font-semibold text-foreground">
-            找不到此筆訂單
+            {t('notFoundTitle')}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            訂單編號「{orderNo}」不存在，或你不具備檢視此筆訂單的權限。
+            {t('notFoundDescription', { orderNo })}
           </p>
           <div className="mt-6 flex justify-center">
             <ButtonLink href="/orders" variant="secondary" size="md">
-              返回歷史訂單
+              {t('backToOrdersButton')}
             </ButtonLink>
           </div>
         </section>
       ) : state.error || !order ? (
         <div className="mt-8 space-y-4">
           <Alert>
-            無法取得訂單詳情（{state.error ?? '未知錯誤'}），請確認後端 API 服務是否已啟動。
+            {t('loadError', { error: state.error ?? tCommon('unknownError') })}
           </Alert>
           <div className="flex flex-wrap gap-3">
             <Button
@@ -172,10 +185,10 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
               variant="secondary"
               onClick={() => setReloadTick((prev) => prev + 1)}
             >
-              重新整理
+              {tCommon('retry')}
             </Button>
             <ButtonLink href="/orders" variant="secondary">
-              返回歷史訂單
+              {t('backToOrdersButton')}
             </ButtonLink>
           </div>
         </div>
@@ -183,13 +196,15 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
         <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_340px] lg:items-start">
           {/* 左側：商品快照清單 */}
           <section
-            aria-label="訂單商品明細"
+            aria-label={t('itemsAria')}
             className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
           >
             <div className="flex items-baseline justify-between border-b border-border pb-4">
-              <h2 className="text-lg font-bold text-foreground">商品快照明細</h2>
+              <h2 className="text-lg font-bold text-foreground">
+                {t('itemsHeading')}
+              </h2>
               <span className="text-xs font-medium text-muted-foreground">
-                共 {order.items.length} 項商品
+                {t('itemsCount', { count: order.items.length })}
               </span>
             </div>
 
@@ -212,7 +227,7 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-xs text-muted-foreground/70">
-                          暫無圖片
+                          {tCommon('noImage')}
                         </div>
                       )}
                     </div>
@@ -222,11 +237,13 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
                         {item.product_name}
                       </h3>
                       <p className="text-xs text-muted-foreground">
-                        顏色：{item.color_name || '單一顏色'} ／ 尺寸：
-                        {item.size}
+                        {t('colorSizeMeta', {
+                          color: item.color_name || tCommon('singleColor'),
+                          size: item.size,
+                        })}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        數量：× {item.quantity}
+                        {t('quantityMeta', { quantity: item.quantity })}
                       </p>
                     </div>
 
@@ -244,31 +261,37 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
           {/* 右側：付款與收件資訊快照 */}
           <div className="space-y-6">
             <section
-              aria-label="付款資訊快照"
+              aria-label={t('paymentAria')}
               className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
             >
               <h2 className="border-b border-border pb-4 text-lg font-bold text-foreground">
-                付款資訊
+                {t('paymentHeading')}
               </h2>
 
               <dl className="mt-4 space-y-3 text-sm">
                 {order.payment ? (
                   <>
                     <div className="flex items-center justify-between gap-4">
-                      <dt className="text-muted-foreground">付款方式</dt>
+                      <dt className="text-muted-foreground">
+                        {t('paymentMethod')}
+                      </dt>
                       <dd className="font-medium text-foreground">
-                        {order.payment.method_display || order.payment.method}
+                        {paymentMethodLabel}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-4">
-                      <dt className="text-muted-foreground">信用卡卡號</dt>
+                      <dt className="text-muted-foreground">
+                        {t('cardNumber')}
+                      </dt>
                       <dd className="font-mono font-medium text-foreground">
                         **** **** **** {order.payment.card_last_four || '----'}
                       </dd>
                     </div>
                     {order.payment.transaction_id && (
                       <div className="flex items-center justify-between gap-4">
-                        <dt className="text-muted-foreground">交易編號</dt>
+                        <dt className="text-muted-foreground">
+                          {t('transactionId')}
+                        </dt>
                         <dd className="font-mono text-xs font-medium text-foreground">
                           {order.payment.transaction_id}
                         </dd>
@@ -276,21 +299,23 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
                     )}
                     {order.payment.paid_at && (
                       <div className="flex items-center justify-between gap-4">
-                        <dt className="text-muted-foreground">付款時間</dt>
+                        <dt className="text-muted-foreground">{t('paidAt')}</dt>
                         <dd className="text-xs font-medium text-foreground">
-                          {formatDateTime(order.payment.paid_at)}
+                          {formatDateTime(order.payment.paid_at, locale)}
                         </dd>
                       </div>
                     )}
                   </>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    尚無付款紀錄。
+                    {t('noPayment')}
                   </p>
                 )}
 
                 <div className="flex items-baseline justify-between border-t border-border pt-3">
-                  <dt className="font-semibold text-foreground">訂單總額</dt>
+                  <dt className="font-semibold text-foreground">
+                    {t('orderTotal')}
+                  </dt>
                   <dd className="text-xl font-bold text-foreground">
                     {formatPrice(order.total)}
                   </dd>
@@ -299,34 +324,42 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
             </section>
 
             <section
-              aria-label="收件資訊快照"
+              aria-label={t('shippingAria')}
               className="rounded-2xl border border-border bg-surface p-6 shadow-sm"
             >
               <h2 className="border-b border-border pb-4 text-lg font-bold text-foreground">
-                收件資訊快照
+                {t('shippingHeading')}
               </h2>
 
               <dl className="mt-4 divide-y divide-border text-sm">
                 <div className="flex items-center justify-between gap-4 py-2.5 first:pt-0">
-                  <dt className="shrink-0 text-muted-foreground">收件人</dt>
+                  <dt className="shrink-0 text-muted-foreground">
+                    {t('recipient')}
+                  </dt>
                   <dd className="text-right font-medium text-foreground">
                     {order.full_name}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-2.5">
-                  <dt className="shrink-0 text-muted-foreground">電子郵件</dt>
+                  <dt className="shrink-0 text-muted-foreground">
+                    {t('email')}
+                  </dt>
                   <dd className="break-all text-right font-medium text-foreground">
                     {order.email}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between gap-4 py-2.5">
-                  <dt className="shrink-0 text-muted-foreground">聯絡電話</dt>
+                  <dt className="shrink-0 text-muted-foreground">
+                    {t('phone')}
+                  </dt>
                   <dd className="text-right font-medium text-foreground">
                     {order.phone}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-4 py-2.5 last:pb-0">
-                  <dt className="shrink-0 text-muted-foreground">收件地址</dt>
+                  <dt className="shrink-0 text-muted-foreground">
+                    {t('address')}
+                  </dt>
                   <dd className="text-right font-medium text-foreground">
                     {order.address}
                   </dd>
@@ -336,10 +369,10 @@ export default function OrderDetailView({ orderNo }: OrderDetailViewProps) {
 
             <div className="grid grid-cols-2 gap-3">
               <ButtonLink href="/orders" variant="secondary" size="md">
-                歷史訂單
+                {t('ordersButton')}
               </ButtonLink>
               <ButtonLink href="/products" variant="primary" size="md">
-                繼續購物
+                {tCommon('continueShopping')}
               </ButtonLink>
             </div>
           </div>

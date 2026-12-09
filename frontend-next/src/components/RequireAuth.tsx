@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useEffect, type ReactNode } from 'react';
 import { useAuth } from '@/context/AuthContext';
 
@@ -8,12 +9,9 @@ interface RequireAuthProps {
   children: ReactNode;
 }
 
-function RequireAuthSkeleton() {
+function RequireAuthSkeleton({ ariaLabel }: { ariaLabel: string }) {
   return (
-    <div
-      aria-label="驗證登入狀態中"
-      className="space-y-6 animate-pulse"
-    >
+    <div aria-label={ariaLabel} className="space-y-6 animate-pulse">
       <div className="space-y-3 border-b border-border pb-6">
         <div className="h-3.5 w-24 rounded bg-muted" />
         <div className="h-8 w-48 rounded bg-muted" />
@@ -35,6 +33,7 @@ function RequireAuthSkeleton() {
 }
 
 export default function RequireAuth({ children }: RequireAuthProps) {
+  const t = useTranslations('RequireAuth');
   const { user, isLoading, shouldBypassAuthGuard } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -52,7 +51,7 @@ export default function RequireAuth({ children }: RequireAuthProps) {
   }, [isLoading, user, pathname, router, shouldBypassAuthGuard]);
 
   if (isLoading || !user) {
-    return <RequireAuthSkeleton />;
+    return <RequireAuthSkeleton ariaLabel={t('verifyingAria')} />;
   }
 
   return <>{children}</>;

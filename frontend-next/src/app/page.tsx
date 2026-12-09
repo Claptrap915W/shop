@@ -1,40 +1,22 @@
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { Alert } from '@/components/ui/Alert';
 import ProductCard from '@/components/ui/ProductCard';
 import { fetchCategories, fetchProducts } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
-interface ServiceHighlight {
-  title: string;
-  description: string;
-  href: string;
-  cta: string;
-}
+type HighlightKey = 'fastDelivery' | 'liveStock' | 'easyReturns';
 
-const SERVICE_HIGHLIGHTS: readonly ServiceHighlight[] = [
-  {
-    title: '快速本地配送',
-    description: '現貨 1 – 2 個工作天內寄出，香港本地消費滿 HK$ 500 即享免運優惠。',
-    href: '/shipping',
-    cta: '查看配送方式',
-  },
-  {
-    title: '即時規格與庫存',
-    description: '每款服飾清楚呈現顏色、尺寸與即時庫存數量，避免下單後臨時缺貨。',
-    href: '/products',
-    cta: '立即挑選商品',
-  },
-  {
-    title: '14 天安心退換',
-    description: '吊牌完整且未經穿戴下水，簽收後 14 天內皆可申請退貨或更換尺碼。',
-    href: '/faqs',
-    cta: '閱讀常見問題',
-  },
+const SERVICE_HIGHLIGHTS: readonly { key: HighlightKey; href: string }[] = [
+  { key: 'fastDelivery', href: '/shipping' },
+  { key: 'liveStock', href: '/products' },
+  { key: 'easyReturns', href: '/faqs' },
 ];
 
 export default async function HomePage() {
-  const [productsResult, categoriesResult] = await Promise.all([
+  const [t, productsResult, categoriesResult] = await Promise.all([
+    getTranslations('HomePage'),
     fetchProducts({ page: 1 }),
     fetchCategories(),
   ]);
@@ -50,22 +32,22 @@ export default async function HomePage() {
         <div className="max-w-2xl">
           <div className="flex flex-wrap items-center gap-3">
             <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-zinc-200">
-              NOVA SHOP · NEW SEASON
+              {t('seasonBadge')}
             </span>
             {productsData && (
               <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-medium text-emerald-200">
-                全館現正上架 {productsData.count} 款商品
+                {t('liveCountBadge', { count: productsData.count })}
               </span>
             )}
           </div>
 
           <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-5xl">
-            為日常穿搭打造的
+            {t('heroTitleLine1')}
             <br />
-            簡約機能選物
+            {t('heroTitleLine2')}
           </h1>
           <p className="mt-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
-            嚴選耐穿布料與俐落版型，搭配清楚透明的顏色、尺寸與庫存資訊，讓你輕鬆找到每天都想穿出門的基礎單品。
+            {t('heroSubtitle')}
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -73,13 +55,13 @@ export default async function HomePage() {
               href="/products"
               className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
             >
-              瀏覽全部商品
+              {t('browseAllCta')}
             </Link>
             <Link
               href="/about"
               className="rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
-              認識品牌理念
+              {t('aboutCta')}
             </Link>
           </div>
         </div>
@@ -87,16 +69,16 @@ export default async function HomePage() {
 
       {/* 分類快速捷徑 */}
       {categories.length > 0 && (
-        <section aria-label="熱門分類">
+        <section aria-label={t('categoriesAria')}>
           <div className="flex items-baseline justify-between gap-4">
             <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-              依分類探索
+              {t('categoriesHeading')}
             </h2>
             <Link
               href="/products"
               className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
-              全部篩選 →
+              {t('allFiltersLink')}
             </Link>
           </div>
 
@@ -105,7 +87,7 @@ export default async function HomePage() {
               href="/products"
               className="rounded-full border border-primary bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
             >
-              全部商品
+              {t('allProductsPill')}
             </Link>
             {categories.map((cat) => (
               <Link
@@ -124,37 +106,37 @@ export default async function HomePage() {
       )}
 
       {/* 精選上架商品 */}
-      <section aria-label="精選商品">
+      <section aria-label={t('featuredAria')}>
         <div className="flex items-baseline justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-              精選上架商品
+              {t('featuredHeading')}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              最新同步商店目錄，點擊商品即可檢視完整顏色與尺寸資訊。
+              {t('featuredSubtitle')}
             </p>
           </div>
           <Link
             href="/products"
             className="shrink-0 text-sm font-semibold text-foreground transition-colors hover:text-muted-foreground"
           >
-            查看全部 →
+            {t('viewAllLink')}
           </Link>
         </div>
 
         {productsResult.error && (
           <Alert className="mt-6">
-            目前無法取得商品資料（{productsResult.error}），請確認後端 API 服務是否已啟動。
+            {t('loadError', { error: productsResult.error })}
           </Alert>
         )}
 
         {!productsResult.error && products.length === 0 && (
           <div className="mt-6 rounded-2xl border border-dashed border-border bg-muted/50 p-10 text-center">
             <p className="text-base font-medium text-foreground">
-              目前尚未上架任何精選商品
+              {t('emptyTitle')}
             </p>
             <p className="mt-1 text-sm text-muted-foreground">
-              歡迎稍後再回來看看，或先瀏覽我們的品牌與購物說明。
+              {t('emptyDescription')}
             </p>
           </div>
         )}
@@ -174,25 +156,25 @@ export default async function HomePage() {
 
       {/* 購物保障 */}
       <section
-        aria-label="購物服務承諾"
+        aria-label={t('serviceAria')}
         className="grid grid-cols-1 gap-4 sm:grid-cols-3"
       >
         {SERVICE_HIGHLIGHTS.map((item) => (
           <div
-            key={item.title}
+            key={item.key}
             className="flex flex-col rounded-2xl border border-border bg-muted/50 p-6"
           >
             <h3 className="text-base font-semibold text-foreground">
-              {item.title}
+              {t(`highlights.${item.key}.title`)}
             </h3>
             <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-              {item.description}
+              {t(`highlights.${item.key}.description`)}
             </p>
             <Link
               href={item.href}
               className="mt-4 self-start text-xs font-semibold text-foreground underline underline-offset-4 hover:text-muted-foreground"
             >
-              {item.cta}
+              {t(`highlights.${item.key}.cta`)}
             </Link>
           </div>
         ))}

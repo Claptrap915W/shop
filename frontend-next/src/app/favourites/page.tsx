@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import FavouritesView from '@/components/FavouritesView';
 import RequireAuth from '@/components/RequireAuth';
 
-export const metadata: Metadata = {
-  title: '我的收藏',
-  description: '檢視並管理你收藏的 NOVA Shop 服飾單品。',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Metadata');
+  return {
+    title: t('favouritesTitle'),
+    description: t('favouritesDescription'),
+  };
+}
 
 export default function FavouritesPage() {
   return (

@@ -1,16 +1,20 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import LoginForm from '@/components/LoginForm';
 
-export const metadata: Metadata = {
-  title: '會員登入',
-  description: '登入 NOVA Shop 會員帳號，查看我的收藏、積分與 VIP 等級。',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Metadata');
+  return {
+    title: t('loginTitle'),
+    description: t('loginDescription'),
+  };
+}
 
-function LoginFormSkeleton() {
+function LoginFormSkeleton({ ariaLabel }: { ariaLabel: string }) {
   return (
     <div
-      aria-label="載入登入表單中"
+      aria-label={ariaLabel}
       className="animate-pulse space-y-5 rounded-2xl border border-border bg-surface p-6 sm:p-8"
     >
       <div className="space-y-2 border-b border-border pb-5">
@@ -30,10 +34,12 @@ function LoginFormSkeleton() {
   );
 }
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const t = await getTranslations('Login');
+
   return (
     <main className="mx-auto w-full max-w-md px-4 py-12 sm:px-6 sm:py-16">
-      <Suspense fallback={<LoginFormSkeleton />}>
+      <Suspense fallback={<LoginFormSkeleton ariaLabel={t('skeletonAria')} />}>
         <LoginForm />
       </Suspense>
     </main>

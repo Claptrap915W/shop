@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import DashboardView from '@/components/DashboardView';
 import RequireAuth from '@/components/RequireAuth';
 
-export const metadata: Metadata = {
-  title: '會員中心',
-  description: '檢視 NOVA Shop 會員基本資訊、目前積分、VIP 等級與收藏統計。',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Metadata');
+  return {
+    title: t('dashboardTitle'),
+    description: t('dashboardDescription'),
+  };
+}
 
 export default function DashboardPage() {
   return (

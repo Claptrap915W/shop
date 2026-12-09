@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import { OrderStatusBadge } from '@/components/ui/OrderStatusBadge';
 import Pagination from '@/components/ui/Pagination';
 import { useAuth } from '@/context/AuthContext';
+import { resolveAppLocale } from '@/i18n/config';
 import {
   ORDERS_PAGE_SIZE,
   fetchOrders,
@@ -25,9 +27,9 @@ function parsePositivePage(raw: string | null): number {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
 }
 
-function OrdersSkeleton() {
+function OrdersSkeleton({ ariaLabel }: { ariaLabel: string }) {
   return (
-    <div aria-label="載入歷史訂單中" className="mt-8 animate-pulse space-y-4">
+    <div aria-label={ariaLabel} className="mt-8 animate-pulse space-y-4">
       {SKELETON_ROWS.map((row) => (
         <div
           key={row}
@@ -57,6 +59,9 @@ interface OrdersFetchState {
 }
 
 export default function OrdersView() {
+  const t = useTranslations('Orders');
+  const tCommon = useTranslations('Common');
+  const locale = resolveAppLocale(useLocale());
   const searchParams = useSearchParams();
   const { refreshProfile } = useAuth();
 
@@ -109,72 +114,72 @@ export default function OrdersView() {
     <>
       <header className="border-b border-border pb-6">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-          Order History
+          {t('eyebrow')}
         </p>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-4">
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            歷史訂單
+            {t('heading')}
           </h1>
           {!isLoading && !state.error && state.data && (
             <span className="text-sm font-medium text-muted-foreground">
-              共 {totalCount} 筆訂單
+              {t('totalCount', { count: totalCount })}
             </span>
           )}
         </div>
       </header>
 
       {isLoading ? (
-        <OrdersSkeleton />
+        <OrdersSkeleton ariaLabel={t('skeletonAria')} />
       ) : state.status === 404 && currentPage > 1 ? (
         <section
-          aria-label="分頁不存在提示"
+          aria-label={t('pageNotFoundAria')}
           className="mt-8 rounded-2xl border border-dashed border-border bg-muted/50 px-6 py-16 text-center"
         >
           <h2 className="text-lg font-semibold text-foreground">
-            找不到第 {currentPage} 頁的訂單紀錄
+            {t('pageNotFoundTitle', { page: currentPage })}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            目前頁碼超出歷史訂單總頁數，請返回第一頁檢視所有訂單。
+            {t('pageNotFoundDescription')}
           </p>
           <div className="mt-6 flex justify-center">
             <ButtonLink href="/orders" variant="secondary" size="md">
-              返回第一頁
+              {t('backToPageOne')}
             </ButtonLink>
           </div>
         </section>
       ) : state.error || !state.data ? (
         <div className="mt-8 space-y-4">
           <Alert>
-            無法取得歷史訂單（{state.error ?? '未知錯誤'}），請確認後端 API 服務是否已啟動。
+            {t('loadError', { error: state.error ?? tCommon('unknownError') })}
           </Alert>
           <Button
             type="button"
             variant="secondary"
             onClick={() => setReloadTick((prev) => prev + 1)}
           >
-            重新整理
+            {tCommon('retry')}
           </Button>
         </div>
       ) : orders.length === 0 ? (
         <section
-          aria-label="尚無訂單提示"
+          aria-label={t('emptyAria')}
           className="mt-8 rounded-2xl border border-dashed border-border bg-muted/50 px-6 py-16 text-center"
         >
           <h2 className="text-lg font-semibold text-foreground">
-            目前尚無任何訂單紀錄
+            {t('emptyTitle')}
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            完成第一筆結帳後，你可以在這裡隨時追蹤訂單金額、付款狀態與商品明細快照。
+            {t('emptyDescription')}
           </p>
           <div className="mt-6 flex justify-center">
             <ButtonLink href="/products" size="lg">
-              去逛逛
+              {tCommon('startShopping')}
             </ButtonLink>
           </div>
         </section>
       ) : (
         <>
-          <section aria-label="歷史訂單列表" className="mt-8 space-y-4">
+          <section aria-label={t('listAria')} className="mt-8 space-y-4">
             {orders.map((order) => (
               <Link
                 key={order.order_no}
@@ -190,19 +195,23 @@ export default function OrdersView() {
                       <OrderStatusBadge status={order.status} />
                     </div>
                     <p className="text-xs text-muted-foreground">
-                      下單時間：{formatDateTime(order.created_at)}
+                      {t('placedAt', {
+                        date: formatDateTime(order.created_at, locale),
+                      })}
                     </p>
                   </div>
 
                   <div className="flex items-center justify-between gap-6 border-t border-border pt-3 sm:justify-end sm:border-t-0 sm:pt-0">
                     <div className="text-left sm:text-right">
-                      <p className="text-xs text-muted-foreground">訂單金額</p>
+                      <p className="text-xs text-muted-foreground">
+                        {t('orderTotal')}
+                      </p>
                       <p className="mt-0.5 text-lg font-bold text-foreground">
                         {formatPrice(order.total)}
                       </p>
                     </div>
                     <span className="text-sm font-medium text-muted-foreground">
-                      查看詳情 →
+                      {t('viewDetails')}
                     </span>
                   </div>
                 </div>
@@ -215,8 +224,8 @@ export default function OrdersView() {
             totalCount={totalCount}
             pageSize={ORDERS_PAGE_SIZE}
             buildHref={toOrdersHref}
-            ariaLabel="訂單分頁"
-            unitLabel="筆訂單"
+            ariaLabel={t('paginationAria')}
+            unitLabel={t('paginationUnit')}
           />
         </>
       )}

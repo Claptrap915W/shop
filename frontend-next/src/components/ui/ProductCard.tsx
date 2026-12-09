@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { FavouriteButton } from '@/components/ui/FavouriteButton';
 import { formatPrice, toProxyMediaPath } from '@/lib/api';
 import type { ProductListItem } from '@/types/api';
@@ -13,6 +14,7 @@ export default function ProductCard({
   product,
   eager = false,
 }: ProductCardProps) {
+  const t = useTranslations('Common');
   const imgSrc = toProxyMediaPath(product.image);
 
   return (
@@ -33,7 +35,7 @@ export default function ProductCard({
             />
           ) : (
             <div className="flex h-full items-center justify-center text-xs text-muted-foreground/70">
-              暫無圖片
+              {t('noImage')}
             </div>
           )}
         </Link>

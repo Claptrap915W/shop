@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import Footer from '@/components/Footer';
 import Navbar from '@/components/Navbar';
 import { AuthProvider } from '@/context/AuthContext';
@@ -16,28 +18,35 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: 'NOVA Shop',
-    template: '%s | NOVA Shop',
-  },
-  description: 'NOVA Shop 現代服飾選物電商，提供簡約日常穿搭與即時庫存探索。',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Metadata');
+  return {
+    title: {
+      default: 'NOVA Shop',
+      template: '%s | NOVA Shop',
+    },
+    description: t('rootDescription'),
+  };
+}
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default async function RootLayout({ children }: LayoutProps<'/'>) {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+
   return (
     <html
-      lang="zh-Hant"
+      lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <CartProvider>
-          <AuthProvider>
-            <Navbar />
-            <div className="flex-1">{children}</div>
-            <Footer />
-          </AuthProvider>
-        </CartProvider>
+        <NextIntlClientProvider locale={locale} messages={messages}>
+          <CartProvider>
+            <AuthProvider>
+              <Navbar />
+              <div className="flex-1">{children}</div>
+              <Footer />
+            </AuthProvider>
+          </CartProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

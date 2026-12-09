@@ -1,16 +1,20 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';
 import RegisterForm from '@/components/RegisterForm';
 
-export const metadata: Metadata = {
-  title: '註冊會員',
-  description: '註冊 NOVA Shop 會員帳號，收藏喜愛服飾並累積會員積分。',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Metadata');
+  return {
+    title: t('registerTitle'),
+    description: t('registerDescription'),
+  };
+}
 
-function RegisterFormSkeleton() {
+function RegisterFormSkeleton({ ariaLabel }: { ariaLabel: string }) {
   return (
     <div
-      aria-label="載入註冊表單中"
+      aria-label={ariaLabel}
       className="animate-pulse space-y-5 rounded-2xl border border-border bg-surface p-6 sm:p-8"
     >
       <div className="space-y-2 border-b border-border pb-5">
@@ -30,10 +34,14 @@ function RegisterFormSkeleton() {
   );
 }
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const t = await getTranslations('Register');
+
   return (
     <main className="mx-auto w-full max-w-md px-4 py-12 sm:px-6 sm:py-16">
-      <Suspense fallback={<RegisterFormSkeleton />}>
+      <Suspense
+        fallback={<RegisterFormSkeleton ariaLabel={t('skeletonAria')} />}
+      >
         <RegisterForm />
       </Suspense>
     </main>

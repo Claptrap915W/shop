@@ -1,10 +1,14 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import CartView from '@/components/CartView';
 
-export const metadata: Metadata = {
-  title: '購物車',
-  description: '檢視已選購的服飾規格、調整數量或前往結帳。',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Metadata');
+  return {
+    title: t('cartTitle'),
+    description: t('cartDescription'),
+  };
+}
 
 export default function CartPage() {
   return (

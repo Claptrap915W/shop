@@ -1,6 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 
@@ -17,6 +18,7 @@ export function FavouriteButton({
   showLabel = false,
   className,
 }: FavouriteButtonProps) {
+  const t = useTranslations('Favourites.button');
   const { user, isLoading, favouriteIds, toggleFavouriteItem } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
@@ -49,10 +51,10 @@ export function FavouriteButton({
   }
 
   const labelText = isPending
-    ? '處理中...'
+    ? t('processing')
     : isFavourited
-      ? '已收藏'
-      : '加入收藏';
+      ? t('saved')
+      : t('save');
 
   const stateClasses = isDisabled
     ? 'cursor-not-allowed border-border bg-muted/50 text-muted-foreground/70'
@@ -75,9 +77,11 @@ export function FavouriteButton({
       onClick={() => void handleToggle()}
       aria-pressed={isFavourited}
       aria-label={
-        isFavourited ? `取消收藏 ${productName}` : `加入收藏 ${productName}`
+        isFavourited
+          ? t('removeAria', { name: productName })
+          : t('addAria', { name: productName })
       }
-      title={isFavourited ? '取消收藏' : '加入收藏'}
+      title={isFavourited ? t('removeTitle') : t('addTitle')}
       className={[layoutClasses, stateClasses, className]
         .filter(Boolean)
         .join(' ')}

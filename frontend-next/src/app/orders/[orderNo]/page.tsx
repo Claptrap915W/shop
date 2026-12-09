@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 import OrderDetailView from '@/components/OrderDetailView';
 import RequireAuth from '@/components/RequireAuth';
 
@@ -9,11 +10,14 @@ interface OrderDetailPageProps {
 export async function generateMetadata({
   params,
 }: OrderDetailPageProps): Promise<Metadata> {
-  const { orderNo } = await params;
+  const [{ orderNo }, t] = await Promise.all([
+    params,
+    getTranslations('Metadata'),
+  ]);
   const decodedOrderNo = decodeURIComponent(orderNo);
   return {
-    title: `訂單 ${decodedOrderNo}`,
-    description: `檢視 NOVA Shop 訂單 ${decodedOrderNo} 的商品快照、收件資訊與付款紀錄。`,
+    title: t('orderDetailTitle', { orderNo: decodedOrderNo }),
+    description: t('orderDetailDescription', { orderNo: decodedOrderNo }),
   };
 }
 
