@@ -153,6 +153,16 @@ export default function Navbar() {
                   )}
                 </Link>
                 <Link
+                  href="/orders"
+                  className={`inline-flex shrink-0 items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    isActive('/orders')
+                      ? 'border-primary bg-muted text-foreground'
+                      : 'border-input bg-surface text-foreground hover:bg-muted'
+                  }`}
+                >
+                  歷史訂單
+                </Link>
+                <Link
                   href="/dashboard"
                   className={`inline-flex shrink-0 items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
                     isActive('/dashboard')
@@ -267,6 +277,17 @@ export default function Navbar() {
                   <span className="text-xs text-muted-foreground/70">
                     {user.username}
                   </span>
+                </Link>
+                <Link
+                  href="/orders"
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                    isActive('/orders')
+                      ? 'bg-muted text-foreground'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  }`}
+                >
+                  <span>歷史訂單</span>
                 </Link>
                 <Link
                   href="/favourites"

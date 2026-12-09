@@ -6,6 +6,8 @@ interface PaginationProps {
   totalCount: number;
   pageSize?: number;
   buildHref: (page: number) => string;
+  ariaLabel?: string;
+  unitLabel?: string;
 }
 
 type PageToken = number | 'ellipsis-left' | 'ellipsis-right';
@@ -40,6 +42,8 @@ export default function Pagination({
   totalCount,
   pageSize = PRODUCTS_PAGE_SIZE,
   buildHref,
+  ariaLabel = '商品分頁',
+  unitLabel = '件商品',
 }: PaginationProps) {
   const totalPages = Math.ceil(totalCount / pageSize);
   if (totalPages <= 1) {
@@ -53,11 +57,11 @@ export default function Pagination({
 
   return (
     <nav
-      aria-label="商品分頁"
+      aria-label={ariaLabel}
       className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 sm:flex-row"
     >
       <p className="text-xs text-muted-foreground">
-        第 {safeCurrent} / {totalPages} 頁（共 {totalCount} 件商品）
+        第 {safeCurrent} / {totalPages} 頁（共 {totalCount} {unitLabel}）
       </p>
 
       <div className="flex flex-wrap items-center gap-1.5">

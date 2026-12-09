@@ -20,7 +20,7 @@
 | [x] | **Phase 3** | `/products/[slug]` 顏色換圖、尺寸庫存防呆、404 頁與 TS 型別 | `lint` + `build` + `test products` | `feat(product): detail variant selector` |
 | [x] | **Phase 4** | CSRF 設定、`CartContext`、加車／改量／移除、409 提示、徽章同步 | `lint` + `build` + `test carts` | `feat(cart): session cart and badge` |
 | [x] | **Phase 5** | `AuthContext`、登入／註冊／登出、路由保護、`/favourites`、VIP 積分 | `lint` + `build` + `test accounts` | `feat(auth): auth, favourites, dashboard` |
-| [ ] | **Phase 6** | `/checkout` 預填與 `0002` 拒付處理、`/orders` 分頁與詳情（單語閉環） | `lint` + `build` + `test orders` | `feat(orders): checkout and order history` |
+| [x] | **Phase 6** | `/checkout` 預填與 `0002` 拒付處理、`/orders` 分頁與詳情（單語閉環） | `lint` + `build` + `test orders` | `feat(orders): checkout and order history` |
 | [ ] | **Phase 7** | `next-intl` 中英雙語切換、刪除舊模板與舊 `frontend/`、全站總測試 | `lint` + `build` + `manage.py test` 全跑 | ① `feat(i18n)` ② `chore(cleanup)` |
 
 ## 完成度勾選清單
@@ -29,5 +29,5 @@
 - [x] Phase 3：商品詳情頁（顏色連動圖片、尺寸規格、庫存防呆）
 - [x] Phase 4：Session 購物車體驗（加車、改數量、移除、Navbar 徽章）
 - [x] Phase 5：會員驗證、路由守門員、收藏清單與 VIP 面板
-- [ ] Phase 6：模擬結帳與歷史訂單（完成單語顧客購物閉環）
+- [x] Phase 6：模擬結帳與歷史訂單（完成單語顧客購物閉環）
 - [ ] Phase 7：中英雙語升級（`next-intl`）、舊模板大掃除與全站總測試

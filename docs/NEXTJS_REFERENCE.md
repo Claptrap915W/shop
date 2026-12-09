@@ -35,7 +35,7 @@
 
 ### 2. 初學者不卡關的 TypeScript 與 Next.js 兩大口訣
 1. **集中一張「資料說明書」（`src/types/api.ts`）**：
-   不用學複雜泛型特技，只要把後端回傳的資料寫成白話 `interface`（例如 `PaginatedResponse<T>`、`ProductListItem`、`ProductDetail`、`CartResponse`、`Order`），全站共用這份型別，`npm run build` 就會幫你自動抓出所有拼錯的欄位名。
+   不用學複雜泛型特技，只要把後端回傳的資料寫成白話 `interface`（例如 `PaginatedResponse<T>`、`ProductListItem`、`ProductDetail`、`CartResponse`、`OrderSummary`、`OrderDetail`），全站共用這份型別，`npm run build` 就會幫你自動抓出所有拼錯的欄位名。
 2. **Server vs Client 元件一秒判斷**：
    - 預設檔案不寫標記 ＝ **Server Component**（負責抓資料、排靜態版面）。
    - 需要 `useState`、`useEffect`、`onClick`、表單輸入 ＝ 檔案第一行加 **`'use client'`**。
@@ -139,7 +139,7 @@ cd frontend-next && npm run lint && npm run build
 
 ---
 
-## Phase 2：共用版面與商品探索（首頁、分類、搜尋、價格、分頁）
+## Phase 2：共用版面與商品探索（首頁、分類、搜尋、價格、分頁）（已完成 ✅）
 
 ### 具體目標
 1. 完成共用 `Navbar`、`Footer` 與基礎靜態說明頁（`/about`、`/faqs`、運送與退換貨說明）。
@@ -160,7 +160,7 @@ cd frontend-next && npm run lint && npm run build
 
 ---
 
-## Phase 3：商品詳情頁（顏色連動圖片、尺寸規格、庫存防呆）
+## Phase 3：商品詳情頁（顏色連動圖片、尺寸規格、庫存防呆）（已完成 ✅）
 
 ### 具體目標
 1. 在 `src/types/api.ts` 補齊 `ProductColor`、`ProductImage`、`ProductVariant`、`ProductDetail` 型別。
@@ -180,7 +180,7 @@ cd frontend-next && npm run lint && npm run build
 
 ---
 
-## Phase 4：Session 購物車體驗（加車、改量、移除、徽章同步）
+## Phase 4：Session 購物車體驗（加車、改量、移除、徽章同步）（已完成 ✅）
 
 ### 具體目標
 1. 在 `config/settings.py` 的 `CSRF_TRUSTED_ORIGINS` 加入 `http://localhost:3000` 與 `http://127.0.0.1:3000`（唯一後端設定微調）。
@@ -201,7 +201,7 @@ cd frontend-next && npm run lint && npm run build
 
 ---
 
-## Phase 5：會員驗證、路由守門員、收藏清單與 VIP 面板
+## Phase 5：會員驗證、路由守門員、收藏清單與 VIP 面板（已完成 ✅）
 
 ### 具體目標
 1. 定義 `UserProfile` 型別，建立 `AuthContext`（啟動時查 `GET /api/v1/profile/`）。
@@ -222,7 +222,7 @@ cd frontend-next && npm run lint && npm run build
 
 ---
 
-## Phase 6：模擬結帳與歷史訂單（完成單語顧客購物閉環）
+## Phase 6：模擬結帳與歷史訂單（完成單語顧客購物閉環）（已完成 ✅）
 
 ### 具體目標
 1. 定義 `CheckoutPayload`、`OrderSummary`、`OrderDetail` 型別。

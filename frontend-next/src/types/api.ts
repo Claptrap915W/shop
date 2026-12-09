@@ -155,10 +155,77 @@ export interface ToggleFavouriteResponse {
   product_id: number;
 }
 
+export interface CheckoutPayload {
+  full_name: string;
+  email: string;
+  phone: string;
+  address: string;
+  card_number: string;
+  card_expiry: string;
+  card_cvc: string;
+}
+
+export interface CreateOrderResponse {
+  order_no: string;
+}
+
+export type CheckoutErrorReason =
+  | 'card_declined'
+  | 'invalid_card_number'
+  | 'stock';
+
+export interface CheckoutStockIssue {
+  product: string;
+  requested: number;
+  available: number;
+}
+
+export type OrderStatus = 'pending' | 'paid' | 'failed' | 'cancelled';
+
+export interface OrderSummary {
+  order_no: string;
+  total: string;
+  status: OrderStatus;
+  created_at: string;
+}
+
+export interface OrderItemSnapshot {
+  product_name: string;
+  color_name: string;
+  size: string;
+  subtotal: string;
+  quantity: number;
+  image_url: string | null;
+}
+
+export interface OrderPaymentSnapshot {
+  transaction_id: string;
+  method: string;
+  method_display: string;
+  card_last_four: string;
+  paid_at: string | null;
+}
+
+export interface OrderDetail {
+  order_no: string;
+  total: string;
+  status: OrderStatus;
+  status_display: string;
+  full_name: string;
+  email: string;
+  phone: string;
+  address: string;
+  created_at: string;
+  items: OrderItemSnapshot[];
+  payment: OrderPaymentSnapshot | null;
+}
+
 export interface ApiResult<T> {
   data: T | null;
   error: string | null;
   status: number | null;
   conflict?: StockConflictError | null;
   fieldErrors?: Record<string, string[]> | null;
+  reason?: CheckoutErrorReason | null;
+  stockItems?: CheckoutStockIssue[] | null;
 }

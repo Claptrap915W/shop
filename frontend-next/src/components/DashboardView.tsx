@@ -308,15 +308,18 @@ export default function DashboardView() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-            <ButtonLink href="/favourites" variant="primary" size="md">
-              我的收藏
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <ButtonLink href="/orders" variant="primary" size="md">
+              歷史訂單
             </ButtonLink>
-            <ButtonLink href="/products" variant="secondary" size="md">
-              瀏覽商品
+            <ButtonLink href="/favourites" variant="secondary" size="md">
+              我的收藏
             </ButtonLink>
             <ButtonLink href="/cart" variant="secondary" size="md">
               購物車
+            </ButtonLink>
+            <ButtonLink href="/products" variant="secondary" size="md">
+              瀏覽商品
             </ButtonLink>
           </div>
         </section>

@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
@@ -190,7 +191,6 @@ interface CartSummaryProps {
   totalQuantity: number;
   totalPrice: string;
   isMutating: boolean;
-  checkoutNotice: string | null;
   onCheckoutClick: () => void;
 }
 
@@ -198,7 +198,6 @@ function CartSummary({
   totalQuantity,
   totalPrice,
   isMutating,
-  checkoutNotice,
   onCheckoutClick,
 }: CartSummaryProps) {
   return (
@@ -232,12 +231,6 @@ function CartSummary({
           前往結帳
         </Button>
 
-        {checkoutNotice && (
-          <Alert variant="info" size="sm">
-            {checkoutNotice}
-          </Alert>
-        )}
-
         <ButtonLink
           href="/products"
           variant="secondary"
@@ -252,6 +245,7 @@ function CartSummary({
 }
 
 export default function CartView() {
+  const router = useRouter();
   const {
     cart,
     totalQuantity,
@@ -264,7 +258,6 @@ export default function CartView() {
 
   const [pendingVariantId, setPendingVariantId] = useState<number | null>(null);
   const [itemErrors, setItemErrors] = useState<Record<number, string>>({});
-  const [checkoutNotice, setCheckoutNotice] = useState<string | null>(null);
 
   const isMutating = pendingVariantId !== null;
 
@@ -283,7 +276,6 @@ export default function CartView() {
     }
 
     clearItemError(variantId);
-    setCheckoutNotice(null);
     setPendingVariantId(variantId);
 
     const result = await updateItem(variantId, nextQuantity);
@@ -310,7 +302,6 @@ export default function CartView() {
     }
 
     clearItemError(variantId);
-    setCheckoutNotice(null);
     setPendingVariantId(variantId);
 
     const result = await removeItem(variantId);
@@ -400,10 +391,7 @@ export default function CartView() {
             totalQuantity={cart?.total_quantity ?? 0}
             totalPrice={cart?.total_price ?? '0'}
             isMutating={isMutating}
-            checkoutNotice={checkoutNotice}
-            onCheckoutClick={() =>
-              setCheckoutNotice('結帳功能將於 Phase 6 開放')
-            }
+            onCheckoutClick={() => router.push('/checkout')}
           />
         </div>
       )}

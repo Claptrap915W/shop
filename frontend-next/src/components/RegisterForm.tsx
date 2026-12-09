@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type SubmitEvent } from 'react';
+import { resolveSafeNextPath } from '@/components/LoginForm';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/AuthContext';
@@ -12,6 +13,7 @@ const KNOWN_FIELDS = new Set(['username', 'email', 'password1', 'password2']);
 export default function RegisterForm() {
   const { user, isLoading: isAuthLoading, register } = useAuth();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -21,11 +23,17 @@ export default function RegisterForm() {
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const rawNext = searchParams.get('next');
+  const nextPath = resolveSafeNextPath(rawNext);
+  const loginHref = rawNext
+    ? `/login?next=${encodeURIComponent(nextPath)}`
+    : '/login';
+
   useEffect(() => {
     if (!isAuthLoading && user && !isSubmitting) {
-      router.replace('/dashboard');
+      router.replace(nextPath);
     }
-  }, [isAuthLoading, user, isSubmitting, router]);
+  }, [isAuthLoading, user, isSubmitting, router, nextPath]);
 
   function clearFieldError(field: string) {
     setFieldErrors((prev) => {
@@ -52,7 +60,7 @@ export default function RegisterForm() {
     });
 
     if (!result.error && result.data) {
-      router.replace('/dashboard');
+      router.replace(nextPath);
       return;
     }
 
@@ -239,7 +247,7 @@ export default function RegisterForm() {
       <p className="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">
         已經有帳號了？{' '}
         <Link
-          href="/login"
+          href={loginHref}
           className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
         >
           前往登入

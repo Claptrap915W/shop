@@ -4,7 +4,13 @@ import type {
   CartMutationResponse,
   CartResponse,
   CategoryNode,
+  CheckoutErrorReason,
+  CheckoutPayload,
+  CheckoutStockIssue,
+  CreateOrderResponse,
   LoginPayload,
+  OrderDetail,
+  OrderSummary,
   PaginatedResponse,
   ProductDetail,
   ProductListItem,
@@ -16,6 +22,7 @@ import type {
 } from '@/types/api';
 
 export const PRODUCTS_PAGE_SIZE = 6;
+export const ORDERS_PAGE_SIZE = 6;
 
 export const DJANGO_API_ORIGIN = (
   process.env.DJANGO_API_ORIGIN ?? 'http://127.0.0.1:8000'
@@ -52,6 +59,30 @@ export function formatPrice(price: string | number): string {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   })}`;
+}
+
+const ORDER_DATE_FORMATTER = new Intl.DateTimeFormat('zh-HK', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+});
+
+export function formatDateTime(isoString: string): string {
+  const parsed = new Date(isoString);
+  if (Number.isNaN(parsed.getTime())) {
+    return isoString;
+  }
+  return ORDER_DATE_FORMATTER.format(parsed);
+}
+
+export function toOrdersHref(page = 1): string {
+  if (Number.isInteger(page) && page > 1) {
+    return `/orders?page=${page}`;
+  }
+  return '/orders';
 }
 
 export function buildProductQueryString(params: ProductQueryParams): string {
@@ -157,14 +188,55 @@ function parseStockConflict(body: unknown): StockConflictError | null {
   return null;
 }
 
-function parseFieldErrors(body: unknown): Record<string, string[]> | null {
+function parseCheckoutReason(body: unknown): CheckoutErrorReason | null {
   if (!isRecord(body)) {
     return null;
   }
+  if (
+    body.reason === 'card_declined' ||
+    body.reason === 'invalid_card_number' ||
+    body.reason === 'stock'
+  ) {
+    return body.reason;
+  }
+  return null;
+}
 
+function parseCheckoutStockItems(body: unknown): CheckoutStockIssue[] | null {
+  if (
+    !isRecord(body) ||
+    body.reason !== 'stock' ||
+    !Array.isArray(body.items)
+  ) {
+    return null;
+  }
+
+  const issues: CheckoutStockIssue[] = [];
+  for (const item of body.items) {
+    if (
+      isRecord(item) &&
+      typeof item.product === 'string' &&
+      typeof item.requested === 'number' &&
+      typeof item.available === 'number'
+    ) {
+      issues.push({
+        product: item.product,
+        requested: item.requested,
+        available: item.available,
+      });
+    }
+  }
+
+  return issues.length > 0 ? issues : null;
+}
+
+function extractFieldErrorMap(
+  source: Record<string, unknown>,
+  skipKeys: ReadonlySet<string>,
+): Record<string, string[]> | null {
   const result: Record<string, string[]> = {};
-  for (const [key, value] of Object.entries(body)) {
-    if (key === 'detail') {
+  for (const [key, value] of Object.entries(source)) {
+    if (skipKeys.has(key)) {
       continue;
     }
     if (Array.isArray(value)) {
@@ -180,6 +252,21 @@ function parseFieldErrors(body: unknown): Record<string, string[]> | null {
   }
 
   return Object.keys(result).length > 0 ? result : null;
+}
+
+const RESERVED_ERROR_KEYS = new Set(['detail', 'reason', 'items']);
+const EMPTY_KEY_SET = new Set<string>();
+
+function parseFieldErrors(body: unknown): Record<string, string[]> | null {
+  if (!isRecord(body)) {
+    return null;
+  }
+
+  if (isRecord(body.detail)) {
+    return extractFieldErrorMap(body.detail, EMPTY_KEY_SET);
+  }
+
+  return extractFieldErrorMap(body, RESERVED_ERROR_KEYS);
 }
 
 function getCsrfTokenFromCookie(): string {
@@ -260,12 +347,26 @@ async function fetchSessionApi<T>(
 
       const conflict =
         res.status === 409 ? parseStockConflict(parsedBody) : null;
+      const reason = parseCheckoutReason(parsedBody);
+      const stockItems =
+        res.status === 409 ? parseCheckoutStockItems(parsedBody) : null;
       const fieldErrors =
         res.status === 400 ? parseFieldErrors(parsedBody) : null;
 
       let error: string;
       if (conflict) {
         error = `庫存僅剩 ${conflict.available} 件`;
+      } else if (res.status === 409 && stockItems && stockItems.length > 0) {
+        error = '部分商品庫存不足，請返回購物車調整數量後再試。';
+      } else if (reason === 'card_declined') {
+        if (fieldErrors?.card_expiry?.length || fieldErrors?.card_cvc?.length) {
+          error = '信用卡有效期限或安全碼有誤，請重新確認。';
+        } else {
+          error =
+            '信用卡交易遭發卡銀行拒絕，購物車商品已為你保留，請更換其他卡號後再試。';
+        }
+      } else if (reason === 'invalid_card_number') {
+        error = '信用卡卡號格式不正確，請輸入 13 至 19 位數字卡號。';
       } else if (
         isRecord(parsedBody) &&
         typeof parsedBody.detail === 'string'
@@ -286,6 +387,8 @@ async function fetchSessionApi<T>(
         status: res.status,
         conflict,
         fieldErrors,
+        reason,
+        stockItems,
       };
     }
 
@@ -296,6 +399,8 @@ async function fetchSessionApi<T>(
         status: 204,
         conflict: null,
         fieldErrors: null,
+        reason: null,
+        stockItems: null,
       };
     }
 
@@ -307,6 +412,8 @@ async function fetchSessionApi<T>(
         status: res.status,
         conflict: null,
         fieldErrors: null,
+        reason: null,
+        stockItems: null,
       };
     }
 
@@ -317,6 +424,8 @@ async function fetchSessionApi<T>(
       status: res.status,
       conflict: null,
       fieldErrors: null,
+      reason: null,
+      stockItems: null,
     };
   } catch (err) {
     return {
@@ -325,6 +434,8 @@ async function fetchSessionApi<T>(
       status: null,
       conflict: null,
       fieldErrors: null,
+      reason: null,
+      stockItems: null,
     };
   }
 }
@@ -409,5 +520,35 @@ export async function toggleFavourite(
     {
       method: 'POST',
     },
+  );
+}
+
+export async function placeOrder(
+  payload: CheckoutPayload,
+): Promise<ApiResult<CreateOrderResponse>> {
+  return fetchSessionApi<CreateOrderResponse>('/api/v1/orders/', {
+    method: 'POST',
+    body: payload,
+  });
+}
+
+export async function fetchOrders(
+  page = 1,
+  signal?: AbortSignal,
+): Promise<ApiResult<PaginatedResponse<OrderSummary>>> {
+  const path =
+    Number.isInteger(page) && page > 1
+      ? `/api/v1/orders/?page=${page}`
+      : '/api/v1/orders/';
+  return fetchSessionApi<PaginatedResponse<OrderSummary>>(path, { signal });
+}
+
+export async function fetchOrderDetail(
+  orderNo: string,
+  signal?: AbortSignal,
+): Promise<ApiResult<OrderDetail>> {
+  return fetchSessionApi<OrderDetail>(
+    `/api/v1/orders/${encodeURIComponent(orderNo)}/`,
+    { signal },
   );
 }

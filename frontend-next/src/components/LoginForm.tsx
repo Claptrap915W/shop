@@ -40,7 +40,11 @@ export default function LoginForm() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const nextPath = resolveSafeNextPath(searchParams.get('next'));
+  const rawNext = searchParams.get('next');
+  const nextPath = resolveSafeNextPath(rawNext);
+  const registerHref = rawNext
+    ? `/register?next=${encodeURIComponent(nextPath)}`
+    : '/register';
 
   useEffect(() => {
     if (!isAuthLoading && user && !isSubmitting) {
@@ -154,7 +158,7 @@ export default function LoginForm() {
       <p className="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">
         還沒有帳號？{' '}
         <Link
-          href="/register"
+          href={registerHref}
           className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-muted-foreground"
         >
           立即註冊
