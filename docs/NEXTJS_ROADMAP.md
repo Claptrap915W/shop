@@ -3,7 +3,7 @@
 ## 核心原則與省 Token 用法
 - **技術棧**：Django 5.2 + DRF + PostgreSQL（不動 DB）｜Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 + `next-intl`
 - **Phase 8 新增套件（MIT / ISC）**：`lucide-react`、`shadcn/ui`（Tailwind v4 + `tw-animate-css`）、`django-unfold`
-- **並存遷移**：新增 `frontend-next/`，保留舊 `frontend/` 與 `templates/` 作對照，**Phase 8C 視覺與後台都滿意後**再獨立 Commit 刪除。
+- **並存遷移**：新增 `frontend-next/`，保留舊 `frontend/` 與 `templates/` 作對照，已於 Phase 8C 驗收完成後清理舊檔。
 - **雙語後置**：Phase 1～6 先用單語跑通購物結帳閉環，Phase 7 再加 `next-intl` 中英雙語（已完成）。
 - **測試門檻**：每階段必過「階段測試」（`npm run lint`、`npm run build`、`manage.py test`），Phase 8C 收官跑「全站總測試」。
 - **省 Token 開工口訣**：每次新對話只讀本總表＋`docs/NEXTJS_REFERENCE.md` 的**當下單一 Phase 段落**。
@@ -25,7 +25,7 @@
 | [x] | **Phase 7** | `next-intl` 中英雙語切換（Cookie 模式）；舊檔清理**延至 Phase 8C** | `lint` + `build` + `manage.py test` | `feat(i18n)`（`30e11cd`） |
 | [x] | **Phase 8A** | 鎖定暖米白主題（移除跟隨 OS 變黑）、`lucide-react` 圖標、商品卡直式 3:4 不切頭、安全初始化 `shadcn/ui` | `lint` + `build` + `manage.py check` | `feat(ui): warm ivory theme, icons, portrait cards` |
 | [x] | **Phase 8B** | 還原舊首頁靈魂：左右分欄自動輪播＋暖金分類跑馬燈＋About Nova＋3:4 精選商品（中英字典同步） | `lint` + `build` + `test products` | `feat(home): restore hero carousel, marquee, about` |
-| [ ] | **Phase 8C** | `django-unfold` 美化 `/admin/`；全站滿意後清理舊 `templates/` 與舊 `frontend/`，全站總測試收官 | `lint` + `build` + `manage.py check` + `manage.py test` 全跑 | ① `feat(admin)` ② `chore(cleanup)` |
+| [x] | **Phase 8C** | `django-unfold` 美化 `/admin/`；全站滿意後清理舊 `templates/` 與舊 `frontend/`，全站總測試收官 | `lint` + `build` + `manage.py check` + `manage.py test` 全跑 | ① `feat(admin)` ② `chore(cleanup)` |
 
 ## 完成度勾選清單
 - [x] Phase 1：環境整理、分支建立（`feat/nextjs-YYYYMMDD-model`）與 TS 最小連線驗證
@@ -37,4 +37,4 @@
 - [x] Phase 7：中英雙語升級（`next-intl`，`30e11cd`）；舊檔清理改由 Phase 8C 執行
 - [x] Phase 8A：暖米白定調、補圖標、商品卡直式不切頭、`shadcn/ui` 安全初始化
 - [x] Phase 8B：還原舊版首頁（輪播＋跑馬燈＋About Nova＋直式精選商品）
-- [ ] Phase 8C：`django-unfold` 現代後台 → 舊 `templates/`／`frontend/` 大掃除 → 全站總測試
+- [x] Phase 8C：`django-unfold` 現代後台 → 舊 `templates/`／`frontend/` 大掃除 → 全站總測試

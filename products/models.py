@@ -1,5 +1,4 @@
 from django.db import models
-from django.urls import reverse
 from django.db import IntegrityError, transaction
 from django.utils.text import slugify
 
@@ -67,9 +66,6 @@ class Product(models.Model):
             self.slug = slugify(self.name, allow_unicode=True)
 
         super().save(*args, **kwargs)
-
-    def get_absolute_url(self):
-        return reverse('products:product', kwargs={'slug': self.slug})
 
     def __str__(self):
         return self.name
