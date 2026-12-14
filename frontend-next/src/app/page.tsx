@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { ArrowRight } from 'lucide-react';
+import CategoryMarquee from '@/components/CategoryMarquee';
+import HeroCarousel from '@/components/HeroCarousel';
 import { Alert } from '@/components/ui/Alert';
+import { ButtonLink } from '@/components/ui/Button';
 import ProductCard from '@/components/ui/ProductCard';
 import { fetchCategories, fetchProducts } from '@/lib/api';
 
@@ -21,92 +25,86 @@ export default async function HomePage() {
     fetchCategories(),
   ]);
 
-  const productsData = productsResult.data;
-  const products = productsData?.results ?? [];
+  const products = productsResult.data?.results ?? [];
+  const heroProducts = products.slice(0, 3);
   const categories = categoriesResult.data ?? [];
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-14 px-4 py-8 sm:px-6 sm:py-12">
-      {/* 固定深色主視覺，刻意不使用色票 */}
-      <section className="relative overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-zinc-900 via-zinc-800 to-zinc-900 px-6 py-12 text-white shadow-sm sm:px-12 sm:py-16">
-        <div className="max-w-2xl">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-zinc-200">
-              {t('seasonBadge')}
-            </span>
-            {productsData && (
-              <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-medium text-emerald-200">
-                {t('liveCountBadge', { count: productsData.count })}
-              </span>
-            )}
-          </div>
+    <main className="w-full space-y-14 pb-12 pt-6 sm:space-y-16 sm:pb-16 sm:pt-10">
+      {/* 1. 左右分欄商品自動輪播 */}
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+        {productsResult.error ? (
+          <section
+            aria-label={t('heroAria')}
+            className="rounded-3xl border border-border bg-nav px-6 py-10 sm:px-10 sm:py-12"
+          >
+            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+              {t('heroFallbackTitle')}
+            </h1>
+            <Alert className="mt-4">
+              {t('loadError', { error: productsResult.error })}
+            </Alert>
+            <ButtonLink href="/about" variant="secondary" className="mt-6">
+              <span>{t('aboutCta')}</span>
+              <ArrowRight aria-hidden="true" />
+            </ButtonLink>
+          </section>
+        ) : heroProducts.length === 0 ? (
+          <section
+            aria-label={t('heroAria')}
+            className="rounded-3xl border border-dashed border-border bg-muted/50 px-6 py-12 text-center sm:px-10"
+          >
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              {t('emptyTitle')}
+            </h1>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
+              {t('emptyDescription')}
+            </p>
+            <ButtonLink href="/about" variant="secondary" className="mt-6">
+              <span>{t('aboutCta')}</span>
+              <ArrowRight aria-hidden="true" />
+            </ButtonLink>
+          </section>
+        ) : (
+          <HeroCarousel products={heroProducts} />
+        )}
+      </div>
 
-          <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-5xl">
-            {t('heroTitleLine1')}
-            <br />
-            {t('heroTitleLine2')}
-          </h1>
-          <p className="mt-4 text-sm leading-relaxed text-zinc-300 sm:text-base">
-            {t('heroSubtitle')}
+      {/* 2. 暖金分類跑馬燈 */}
+      <CategoryMarquee categories={categories} />
+
+      {/* 3. About Nova 品牌宣言 */}
+      <section
+        aria-label={t('aboutAria')}
+        className="mx-auto w-full max-w-6xl px-4 sm:px-6"
+      >
+        <div className="rounded-3xl border border-border bg-muted/50 px-6 py-12 text-center sm:px-12 sm:py-16">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+            {t('aboutEyebrow')}
           </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Link
-              href="/products"
-              className="rounded-full bg-white px-6 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-200"
-            >
-              {t('browseAllCta')}
-            </Link>
-            <Link
-              href="/about"
-              className="rounded-full border border-white/25 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
-            >
-              {t('aboutCta')}
-            </Link>
-          </div>
+          <h2 className="mx-auto mt-3 max-w-2xl text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            {t('aboutTagline')}
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            {t('aboutDescription')}
+          </p>
+          <ButtonLink
+            href="/about"
+            variant="secondary"
+            size="md"
+            className="mt-7"
+          >
+            <span>{t('aboutCta')}</span>
+            <ArrowRight aria-hidden="true" />
+          </ButtonLink>
         </div>
       </section>
 
-      {/* 分類快速捷徑 */}
-      {categories.length > 0 && (
-        <section aria-label={t('categoriesAria')}>
-          <div className="flex items-baseline justify-between gap-4">
-            <h2 className="text-lg font-bold tracking-tight text-foreground sm:text-xl">
-              {t('categoriesHeading')}
-            </h2>
-            <Link
-              href="/products"
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              {t('allFiltersLink')}
-            </Link>
-          </div>
-
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            <Link
-              href="/products"
-              className="rounded-full border border-primary bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85"
-            >
-              {t('allProductsPill')}
-            </Link>
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/products?category=${encodeURIComponent(cat.slug)}`}
-                className="inline-flex items-center gap-2 rounded-full border border-input bg-surface px-4 py-2 text-sm font-medium text-foreground transition-colors hover:border-primary"
-              >
-                <span>{cat.name}</span>
-                <span className="text-xs text-muted-foreground/70">
-                  {cat.total_product_count}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* 精選上架商品 */}
-      <section aria-label={t('featuredAria')}>
+      {/* 4. 精選上架商品格（3:4 直式） */}
+      <section
+        aria-label={t('featuredAria')}
+        className="mx-auto w-full max-w-6xl px-4 sm:px-6"
+      >
         <div className="flex items-baseline justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold tracking-tight text-foreground sm:text-2xl">
@@ -143,21 +141,17 @@ export default async function HomePage() {
 
         {!productsResult.error && products.length > 0 && (
           <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product, index) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                eager={index === 0}
-              />
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         )}
       </section>
 
-      {/* 購物保障 */}
+      {/* 5. 購物保障 */}
       <section
         aria-label={t('serviceAria')}
-        className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+        className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-4 px-4 sm:grid-cols-3 sm:px-6"
       >
         {SERVICE_HIGHLIGHTS.map((item) => (
           <div

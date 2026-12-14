@@ -24,7 +24,7 @@
 | [x] | **Phase 6** | `/checkout` 預填與 `0002` 拒付處理、`/orders` 分頁與詳情（單語閉環） | `lint` + `build` + `test orders` | `feat(orders): checkout and order history` |
 | [x] | **Phase 7** | `next-intl` 中英雙語切換（Cookie 模式）；舊檔清理**延至 Phase 8C** | `lint` + `build` + `manage.py test` | `feat(i18n)`（`30e11cd`） |
 | [x] | **Phase 8A** | 鎖定暖米白主題（移除跟隨 OS 變黑）、`lucide-react` 圖標、商品卡直式 3:4 不切頭、安全初始化 `shadcn/ui` | `lint` + `build` + `manage.py check` | `feat(ui): warm ivory theme, icons, portrait cards` |
-| [ ] | **Phase 8B** | 還原舊首頁靈魂：左右分欄自動輪播＋暖金分類跑馬燈＋About Nova＋3:4 精選商品（中英字典同步） | `lint` + `build` + `test products` | `feat(home): restore hero carousel, marquee, about` |
+| [x] | **Phase 8B** | 還原舊首頁靈魂：左右分欄自動輪播＋暖金分類跑馬燈＋About Nova＋3:4 精選商品（中英字典同步） | `lint` + `build` + `test products` | `feat(home): restore hero carousel, marquee, about` |
 | [ ] | **Phase 8C** | `django-unfold` 美化 `/admin/`；全站滿意後清理舊 `templates/` 與舊 `frontend/`，全站總測試收官 | `lint` + `build` + `manage.py check` + `manage.py test` 全跑 | ① `feat(admin)` ② `chore(cleanup)` |
 
 ## 完成度勾選清單
@@ -36,5 +36,5 @@
 - [x] Phase 6：模擬結帳與歷史訂單（完成單語顧客購物閉環）
 - [x] Phase 7：中英雙語升級（`next-intl`，`30e11cd`）；舊檔清理改由 Phase 8C 執行
 - [x] Phase 8A：暖米白定調、補圖標、商品卡直式不切頭、`shadcn/ui` 安全初始化
-- [ ] Phase 8B：還原舊版首頁（輪播＋跑馬燈＋About Nova＋直式精選商品）
+- [x] Phase 8B：還原舊版首頁（輪播＋跑馬燈＋About Nova＋直式精選商品）
 - [ ] Phase 8C：`django-unfold` 現代後台 → 舊 `templates/`／`frontend/` 大掃除 → 全站總測試
