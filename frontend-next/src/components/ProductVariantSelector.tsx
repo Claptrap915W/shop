@@ -1,5 +1,6 @@
 'use client';
 
+import { Loader2, ShoppingBag } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -353,11 +354,18 @@ export default function ProductVariantSelector({
               onClick={() => void handleAddToCart()}
               className="flex-1"
             >
-              {allOutOfStock
-                ? t('soldOutButton')
-                : isSubmitting
-                  ? t('addingButton')
-                  : t('addToCartButton')}
+              {isSubmitting ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <ShoppingBag className="size-4" aria-hidden="true" />
+              )}
+              <span>
+                {allOutOfStock
+                  ? t('soldOutButton')
+                  : isSubmitting
+                    ? t('addingButton')
+                    : t('addToCartButton')}
+              </span>
             </Button>
             <FavouriteButton
               productId={product.id}

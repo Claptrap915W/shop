@@ -25,7 +25,7 @@ export default function ProductGallery({ images }: ProductGalleryProps) {
 
   return (
     <div className="space-y-4">
-      <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-muted">
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-border bg-muted">
         {currentImage ? (
           <Image
             src={currentImage.src}
@@ -33,7 +33,7 @@ export default function ProductGallery({ images }: ProductGalleryProps) {
             fill
             preload
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover"
+            className="object-cover object-top"
           />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground/70">
@@ -67,7 +67,7 @@ export default function ProductGallery({ images }: ProductGalleryProps) {
                   alt={img.alt}
                   fill
                   sizes="120px"
-                  className="object-cover"
+                  className="object-cover object-top"
                 />
               </button>
             );

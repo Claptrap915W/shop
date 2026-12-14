@@ -19,7 +19,7 @@ export default function ProductCard({
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-shadow hover:shadow-md">
-      <div className="relative aspect-square w-full overflow-hidden bg-muted">
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-muted">
         <Link
           href={`/products/${product.slug}`}
           className="relative block h-full w-full"
@@ -31,7 +31,7 @@ export default function ProductCard({
               fill
               loading={eager ? 'eager' : undefined}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-xs text-muted-foreground/70">

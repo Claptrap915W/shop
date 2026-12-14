@@ -1,11 +1,13 @@
 'use client';
 
+import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useCart } from '@/context/CartContext';
 import { formatPrice, toProxyMediaPath } from '@/lib/api';
 import type { CartItem } from '@/types/api';
@@ -21,7 +23,7 @@ function CartSkeleton({ ariaLabel }: { ariaLabel: string }) {
   return (
     <div
       aria-label={ariaLabel}
-      className="mt-8 grid animate-pulse grid-cols-1 gap-8 lg:grid-cols-[1fr_340px]"
+      className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_340px]"
     >
       <div className="space-y-4">
         {SKELETON_ROWS.map((row) => (
@@ -29,25 +31,25 @@ function CartSkeleton({ ariaLabel }: { ariaLabel: string }) {
             key={row}
             className="flex gap-4 rounded-2xl border border-border bg-surface p-4 sm:p-5"
           >
-            <div className="h-24 w-24 shrink-0 rounded-xl bg-muted sm:h-28 sm:w-28" />
+            <Skeleton className="h-24 w-24 shrink-0 rounded-xl sm:h-28 sm:w-28" />
             <div className="flex flex-1 flex-col justify-between space-y-3">
               <div className="space-y-2">
-                <div className="h-5 w-1/2 rounded bg-muted" />
-                <div className="h-3.5 w-2/3 rounded bg-muted" />
+                <Skeleton className="h-5 w-1/2" />
+                <Skeleton className="h-3.5 w-2/3" />
               </div>
               <div className="flex items-center justify-between">
-                <div className="h-8 w-28 rounded-lg bg-muted" />
-                <div className="h-5 w-20 rounded bg-muted" />
+                <Skeleton className="h-8 w-28 rounded-lg" />
+                <Skeleton className="h-5 w-20" />
               </div>
             </div>
           </div>
         ))}
       </div>
       <div className="space-y-4 rounded-2xl border border-border bg-surface p-6">
-        <div className="h-5 w-24 rounded bg-muted" />
-        <div className="h-4 w-full rounded bg-muted" />
-        <div className="h-7 w-full rounded bg-muted" />
-        <div className="h-11 w-full rounded-full bg-muted" />
+        <Skeleton className="h-5 w-24" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-7 w-full" />
+        <Skeleton className="h-11 w-full rounded-full" />
       </div>
     </div>
   );
@@ -254,7 +256,8 @@ function CartSummary({
           onClick={onCheckoutClick}
           className="w-full"
         >
-          {t('checkoutButton')}
+          <span>{t('checkoutButton')}</span>
+          <ArrowRight className="size-4" aria-hidden="true" />
         </Button>
 
         <ButtonLink

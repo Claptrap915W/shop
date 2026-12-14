@@ -22,15 +22,15 @@ export default async function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto border-t border-border bg-muted/50">
+    <footer className="mt-auto border-t border-border bg-nav">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
           <div>
             <Link
               href="/"
-              className="text-base font-bold tracking-widest text-foreground"
+              className="inline-block text-xl font-extrabold tracking-widest text-accent transition-colors hover:text-gold"
             >
-              NOVA SHOP
+              {t('brand')}
             </Link>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
               {t('tagline')}
@@ -46,7 +46,7 @@ export default async function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    className="text-sm text-muted-foreground transition-colors hover:text-accent"
                   >
                     {t(item.key)}
                   </Link>
@@ -64,7 +64,7 @@ export default async function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                    className="text-sm text-muted-foreground transition-colors hover:text-accent"
                   >
                     {t(item.key)}
                   </Link>
@@ -74,7 +74,7 @@ export default async function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-border pt-6 text-xs text-muted-foreground">
+        <div className="mt-10 border-t border-border pt-6 text-center text-xs text-muted-foreground">
           {t('copyright', { year })}
         </div>
       </div>

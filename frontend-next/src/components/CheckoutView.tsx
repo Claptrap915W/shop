@@ -1,5 +1,6 @@
 'use client';
 
+import { CreditCard, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -690,7 +691,14 @@ function CheckoutFormSection({
               disabled={isSubmitting}
               className="w-full sm:w-auto sm:min-w-44"
             >
-              {isSubmitting ? t('payment.submitting') : t('payment.submit')}
+              {isSubmitting ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <CreditCard className="size-4" aria-hidden="true" />
+              )}
+              <span>
+                {isSubmitting ? t('payment.submitting') : t('payment.submit')}
+              </span>
             </Button>
           </div>
         </section>

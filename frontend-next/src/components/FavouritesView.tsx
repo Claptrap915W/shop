@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button, ButtonLink } from '@/components/ui/Button';
 import ProductCard from '@/components/ui/ProductCard';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/AuthContext';
 import { fetchFavourites } from '@/lib/api';
 import type { ProductListItem } from '@/types/api';
@@ -15,18 +16,18 @@ function FavouritesSkeleton({ ariaLabel }: { ariaLabel: string }) {
   return (
     <div
       aria-label={ariaLabel}
-      className="mt-8 grid animate-pulse grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+      className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
     >
       {SKELETON_CARDS.map((item) => (
         <div
           key={item}
           className="overflow-hidden rounded-2xl border border-border bg-surface"
         >
-          <div className="aspect-square w-full bg-muted" />
+          <Skeleton className="aspect-[3/4] w-full rounded-none" />
           <div className="space-y-3 p-4">
-            <div className="h-4 w-16 rounded-full bg-muted" />
-            <div className="h-5 w-3/4 rounded bg-muted" />
-            <div className="h-4 w-24 rounded bg-muted" />
+            <Skeleton className="h-4 w-16 rounded-full" />
+            <Skeleton className="h-5 w-3/4 rounded" />
+            <Skeleton className="h-4 w-24 rounded" />
           </div>
         </div>
       ))}

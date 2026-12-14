@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ButtonHTMLAttributes, ComponentPropsWithoutRef } from 'react';
+import { cn } from '@/lib/utils';
 
 export type ButtonVariant = 'primary' | 'secondary';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -16,7 +17,7 @@ export interface ButtonLinkProps
 }
 
 const BASE_CLASSES =
-  'inline-flex items-center justify-center rounded-full transition-colors';
+  'inline-flex items-center justify-center gap-2 rounded-full transition-colors [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'bg-primary text-primary-foreground hover:bg-primary/85',
@@ -39,9 +40,7 @@ function buildButtonClasses(
   className?: string,
 ): string {
   const stateClasses = disabled ? DISABLED_CLASSES : VARIANT_CLASSES[variant];
-  return [BASE_CLASSES, SIZE_CLASSES[size], stateClasses, className]
-    .filter(Boolean)
-    .join(' ');
+  return cn(BASE_CLASSES, SIZE_CLASSES[size], stateClasses, className);
 }
 
 export function Button({

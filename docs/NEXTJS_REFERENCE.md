@@ -10,10 +10,10 @@
 - 已由乾淨的 `main` 切出 Next.js 遷移分支（`feat/nextjs-YYYYMMDD-model`）。
 - 已補齊 `.gitignore` 規則（忽略 `.DS_Store`、`node_modules/`、`.next/`、`*backup*.json`、`users_*.json` 等雜物與備份檔）。
 
-### 2. 留到 Phase 7 最後才刪除的「歷史遺留物」（Phase 1～6 先別刪！）
+### 2. 留到 Phase 8C 才刪除的「歷史遺留物」（Phase 1～8B 先別刪！）
 - **舊商業套版殘留檔**：`dz.py`（469 行資源字典）、`custom_context_processor.py`、`templates/`（28 個舊 Django HTML 模板）、`config/static/`（含 jQuery、Bootstrap 與無用的 PHP 寄信腳本 `config/static/script/*.php`），以及 `requirements.txt` 裡的 `django-widget-tweaks`。
 - **舊 Django 網頁路由與重複設定**：`config/urls.py` 仍掛著舊網頁路由，且第 33 與 36 行重複寫了兩次 `static(settings.MEDIA_URL, ...)`。
-- **現有 Vite 版 `frontend/`**：其中的 `frontend/src/api/client.js` 是對照 API 路徑與欄位的最佳小抄，保留至 Phase 7 驗收前再刪。
+- **現有 Vite 版 `frontend/`**：其中的 `frontend/src/api/client.js` 是對照 API 路徑與欄位的最佳小抄，保留至 Phase 8C 驗收前再刪。
 
 ### 3. 後端 API 現況與避坑提醒（本輪不改資料庫）
 - **分頁格式固定每頁 6 筆**：`config/settings.py` 設定 `PAGE_SIZE = 6`，因此 `GET /api/v1/products/` 與 `GET /api/v1/orders/` 回傳 `{ count, next, previous, results: [...] }`，TypeScript 定義與取值務必讀 `data.results`。
@@ -61,7 +61,7 @@
 
 ---
 
-## 四、各階段執行細項（Phase 1 ～ Phase 7）
+## 四、各階段執行細項（Phase 1 ～ Phase 8）
 
 ## Phase 1：環境整理、開分支與 TypeScript 最小連線驗證（已完成 ✅）
 
@@ -239,46 +239,176 @@ cd frontend-next && npm run lint && npm run build
 ### 驗收標準與 Git 檢查點
 - **驗收標準**：單語狀態下完整走通「註冊 → 加車 → 測試 `0002` 拒付 → 正常卡號成功下單 → 查訂單分頁 → 積分增加」；通過階段測試。
 - **Git Commit**：`git commit -m "feat(orders): checkout and order history"`
-- **刪舊模板時機**：先不刪，留待 Phase 7 雙語對照完成後再一次清理。
+- **刪舊模板時機**：先不刪，留待 Phase 8C 視覺與後台都滿意後再一次清理。
 
 ---
 
-## Phase 7：中英雙語升級（`next-intl`）、舊模板大掃除與全站總測試
+## Phase 7：中英雙語升級（`next-intl`）（已完成 ✅ `30e11cd`）
 
-### 具體目標
-1. **安裝並設定 `next-intl`（採用 Cookie 語系模式，不搬動現有路由資料夾！）**：
-   - 在 Cookie（如 `NEXT_LOCALE`）儲存 `'zh-HK'`（繁中預設）或 `'en'`（英文），由 `src/i18n/request.ts` 讀取並載入 `messages/zh-HK.json` 或 `messages/en.json`。
-   - 好處：原有的 `/products`、`/cart`、`/login?next=/checkout` 網址完全不必大搬家改寫，最適合初學者無痛升級！
-2. **抽離介面字典與加入語言切換器**：
-   - 將 Navbar、按鈕（加入購物車、結帳、登入）、表單標籤、空狀態與錯誤提示抽進中英 JSON 字典；資料庫內的商品名稱與分類維持原樣（不改後端 DB）。
-   - 在 Navbar 右上角加上 `繁 / EN` 一鍵切換按鈕。
-3. **執行「舊模板與舊前端安全大掃除」**（對照下方安全表，獨立一筆 Commit 清理，並更新 `README.md`）。
+### 具體目標（皆已完成）
+1. **Cookie 語系模式**：`NEXT_LOCALE` 存 `'zh-HK'`（預設）或 `'en'`，由 `src/i18n/request.ts` 載入 `messages/zh-HK.json`／`messages/en.json`；原有路由資料夾完全不搬。
+2. **抽離介面字典**：Navbar、按鈕、表單標籤、空狀態與錯誤提示進中英 JSON；DB 商品名稱與分類維持原樣。
+3. **語言切換器**：Navbar 右上角 `繁 / EN`（`src/components/ui/LocaleSwitcher.tsx`）。
 
-### 刪舊模板與舊前端安全清單（僅在 Phase 7 第二筆 Commit 執行）
+> [!NOTE]
+> **舊檔大掃除時機已改**：原訂在 Phase 7 第二筆 Commit 清理，現改到 **Phase 8C 第二筆 Commit**（等 V2 視覺與 `/admin/` 都滿意、不再需要對照舊模板才刪）。安全清單與全站總測試見下方 Phase 8C。
 
-| 類別 | 可安全刪除／精簡的位置 | 千萬要保留的位置（別誤刪！） |
+### 階段測試（已通過）
+```bash
+.venv/bin/python manage.py test
+cd frontend-next && npm run lint && npm run build
+```
+
+### 驗收標準與 Git 檢查點
+- **驗收標準**：任意頁點 `繁 / EN` 介面即時切換，購物車與登入狀態不丟失；中英各跑通一次「篩選 → 加車 → `0002` 拒付 → 成功下單 → `/orders`、`/dashboard` 更新」。
+- **Git Commit**：`feat(i18n): add zh-HK and en bilingual support with next-intl`（`30e11cd`）
+- **刪舊模板時機**：不刪，延至 Phase 8C。
+
+---
+
+## Phase 8：V2 視覺精裝修＋現代後台＋最終舊檔清理
+
+### Phase 8 共用紅線（8A／8B／8C 都適用）
+- **不建 `tailwind.config.js`／`.ts`**：Tailwind v4 色票只寫在 `globals.css` 的 `:root` ＋ `@theme inline`。
+- **動畫只用 `tw-animate-css`**，不裝 `tailwindcss-animate`（v3 時代套件）。
+- **後台只用 `django-unfold`**：不碰 `django-jet`／`django-suit`，不在 Next.js 重寫後台。
+- **首頁不搬 jQuery／Bootstrap／Swiper**：輪播與跑馬燈用 React ＋ Tailwind 自己寫。
+- **色碼先進色票**：頁面不散寫 `#c9a227`、`zinc-900` 等零散色。
+- **文案中英成對**：新增文字一律同步 `messages/zh-HK.json` 與 `messages/en.json`。
+- **8C 第二筆 Commit 前不刪任何舊檔。**
+
+---
+
+### Phase 8A：暖米白定調＋補圖標＋直式商品卡＋導入 `shadcn/ui`
+
+**開工前**：工作區已有未提交的暖米白色票與 Navbar／Footer／字典草稿（`globals.css`、`Navbar.tsx`、`Footer.tsx`、`messages/*.json`），先看畫面核對，當作 8A 起點併入本階段 Commit，不丟掉重寫。
+
+**改哪裡**
+- `src/app/globals.css`：刪除整段 `@media (prefers-color-scheme: dark)`；`:root` 加 `color-scheme: light`；確認 `--background: #fffaf2`、`--accent: #c9a227`。
+- `frontend-next/`：`npm install lucide-react`。
+- `src/components/Navbar.tsx`：搜尋／收藏／購物車／會員／手機選單換成 lucide 圖標（`Search`、`Heart`、`ShoppingBag`、`User`、`Menu`）。
+- `src/components/ui/Button.tsx` 與加車、結帳主按鈕：可選帶圖標（統一 `size-4`）。
+- `src/components/ui/ProductCard.tsx`：`aspect-square` → `aspect-[3/4]`＋圖片加 `object-top`；同步更新列表／收藏載入骨架（`src/app/products/loading.tsx`、`src/components/FavouritesView.tsx`）與詳情頁主圖及骨架（`src/components/ProductGallery.tsx` 主圖改 `aspect-[3/4] object-top`、小縮圖維持 `aspect-square object-top`，同步 `src/app/products/[slug]/loading.tsx`），避免載入尺寸跳動與詳情頁切頭。
+- `shadcn/ui`：`cd frontend-next && npx shadcn@latest init`（會新增 `components.json`、`src/lib/utils.ts` 的 `cn()`、`tw-animate-css` 等依賴，並改寫 `globals.css`）。
+- 按需只裝 2～3 個：建議 `sheet`（手機側欄選單）、`dropdown-menu`（會員選單）、`skeleton`（載入骨架）。
+
+**畫面怎麼變**
+- 電腦開深色模式，網站依然是暖米白底＋暖金點綴，不再整片變黑。
+- Navbar 圖標清楚一致；手機版漢堡選單改成滑出側欄。
+- 商品卡變直式長方形，模特兒頭部完整不被切掉。
+
+**避坑紅線**
+- shadcn init 後**立刻 `git diff src/app/globals.css`**：保留 NOVA 色值；刪掉它加的 `.dark { ... }` 區塊；它新增的 `--card`、`--popover`、`--ring`、`--secondary` 等對映到既有暖色票，不留預設灰階。
+- shadcn 的 `accent` 是「淡色 hover 底」，與本專案「暖金 accent」撞義 → 裝完元件把裡面的 `hover:bg-accent`／`focus:bg-accent` 改成 `bg-muted`，避免 hover 整片變金。
+- **不裝 shadcn `button`**：它會產生 `ui/button.tsx`，macOS 不分大小寫，會與現有 `ui/Button.tsx` 撞檔；繼續復用現有 `Button.tsx`。
+- init 若詢問建立 `tailwind.config` 一律拒絕；不裝 `tailwindcss-animate`。專案使用 `@tailwindcss/turbopack`（無 `postcss.config.mjs`），`npx shadcn@latest init` 後若偷生出 `postcss.config.*` 須刪掉，並立刻跑 `npm run build` 確認 `tw-animate-css` 在 Turbopack 下編譯正常。
+- 新增元件後同步更新 `frontend-next/AGENTS.md` 的共用元件清單。
+
+**階段測試**
+```bash
+cd frontend-next && npm run lint && npm run build
+cd .. && .venv/bin/python manage.py check
+```
+
+**真人點擊驗收**
+1. macOS 系統設定切「深色」→ 重整 `localhost:3000`，底色仍是暖米白。
+2. 逛 `/products`：商品卡為直式 3:4，人像頭部完整。
+3. 看 Navbar：搜尋／收藏／購物車／會員圖標齊全，購物車徽章數字正常。
+4. DevTools 切 375px 手機寬度，點漢堡 → 側欄滑出，點連結可跳頁並自動關閉。
+5. 切 `繁 / EN`，圖標旁文字與 `aria-label` 跟著切換。
+
+**Git Commit**：`git commit -m "feat(ui): warm ivory theme, icons, portrait cards"`（shadcn 初始化可另拆 `chore(ui): init shadcn ui`）
+
+---
+
+### Phase 8B：還原舊版首頁靈魂（輪播＋跑馬燈＋About Nova＋直式精選）
+
+**對照來源**：舊 `templates/pages/index.html`（只看版面與節奏，不搬程式）；排版節奏參考 `vercel/shop`（大圖主視覺 → 分類 → 品牌故事 → 商品格）。
+
+**改哪裡**
+- `src/app/page.tsx`：換掉目前寫死 `zinc` 深色漸層主視覺，依序排 4 區：輪播 → 跑馬燈 → About Nova → 精選商品。現有底部「3 格購物保障」預設保留在精選商品下方；若決定移除以純還原舊版，須同步清理 `messages/*.json` 的 `HomePage.highlights` 不留死碼。
+- 新增 `src/components/HeroCarousel.tsx`（`'use client'`）：左欄商品名＋價格＋「查看詳情」，右欄直式大圖；桌機用合理高度（如 `min-h-[520px] max-h-[680px]`），不照抄舊版 `100vh`（避免加上歡迎條＋Sticky Navbar 後超出首屏）；約 3.5 秒自動換、淡入淡出、左右箭頭＋圓點、滑鼠移入暫停。資料由 `page.tsx` 用 `fetchProducts` 取前 3 筆傳入（舊版是隨機 3 筆）。
+- 新增 `src/components/CategoryMarquee.tsx`：分類名來自 `fetchCategories()`，暖金字＋星形分隔，無限橫向捲動、hover 暫停；點分類 → `/products?category=slug`。
+- `globals.css`：跑馬燈 `@keyframes` 與 `--animate-marquee` 寫進 `@theme`，不寫行內 `<style>`。
+- About Nova：品牌標語＋一段宣言（沿用舊版文案意思）；精選商品直接用 `ProductCard`（8A 已是 3:4）。
+- `messages/zh-HK.json`、`messages/en.json`：新增 `HomePage` 底下 hero／about／featured 相關鍵，中英成對。
+
+**畫面怎麼變**
+- 首頁一進來是左右分欄大輪播（手機改上下堆疊），自動換商品。
+- 中段一條暖金分類跑馬燈緩緩流動，可點進分類。
+- 下方 About Nova 品牌宣言＋直式精選商品格。
+
+**避坑紅線**
+- 不裝 Swiper／jQuery／Bootstrap／slick；不用 `dangerouslySetInnerHTML` 搬舊 HTML。
+- 計時器在 `useEffect` cleanup 清掉；`prefers-reduced-motion` 時停用自動輪播與跑馬燈。
+- 首張大圖 `next/image` 用 `loading="eager"`，其餘延遲載入；圖片 `object-top` 不切頭。
+- API 失敗或沒商品時顯示 `Alert` 空狀態，首頁不能整頁崩潰。
+- 分類名稱來自 DB 不翻譯，只翻區塊標題與按鈕；動態主分類僅 3～5 筆時，`CategoryMarquee.tsx` 需將陣列重複足夠組數或用雙軌 `min-w-full` 填滿，避免大螢幕 `translateX(-50%)` 斷開露白。
+
+**階段測試**
+```bash
+cd frontend-next && npm run lint && npm run build
+cd .. && .venv/bin/python manage.py test products
+```
+
+**真人點擊驗收**
+1. 開首頁等 4 秒：左右兩欄同步換到下一個商品；滑鼠移入停住。
+2. 點「查看詳情」→ 進到對應 `/products/[slug]`。
+3. 跑馬燈持續流動、hover 暫停；點某分類 → 商品列表已套用該分類。
+4. 切 `EN`：輪播按鈕、About Nova、精選標題都變英文。
+5. 縮成手機寬度：輪播上下堆疊，沒有橫向捲軸。
+
+**Git Commit**：`git commit -m "feat(home): restore hero carousel, marquee, about"`
+
+---
+
+### Phase 8C：`django-unfold` 現代後台＋最終舊檔大掃除＋全站總測試
+
+#### 第一步：美化後台（Commit ①）
+
+**改哪裡**
+- `requirements.txt`：加 `django-unfold`（`.venv/bin/pip install django-unfold`）。
+- `config/settings.py`：`'unfold'` 放 `INSTALLED_APPS` **最前面**（一定要早於 `django.contrib.admin`）；新增 `UNFOLD = {...}`：`SITE_TITLE`／`SITE_HEADER` 寫 NOVA Shop，`COLORS['primary']` 50～950 色階配暖金（格式依 unfold 官方文件，500 對應 `#c9a227`）。
+- 各 `admin.py`（`products`、`orders`、`users`、`pages`）：逐一打開確認不報錯；`products`、`orders`、`users` 內的 `admin.ModelAdmin` 與 `TabularInline`／`StackedInline` 必須同步改繼承 `unfold.admin` 版本（否則內嵌規格與訂單明細會留舊表格）；`pages/admin.py` 的 `NewsletterSubscriber` 與內建 `Group` 也改用 `unfold.admin.ModelAdmin` 註冊。
+- `users/admin.py` 的 `CustomUserAdmin(UserAdmin)`：同時繼承 unfold `ModelAdmin`，並改用 `unfold.forms` 的 `UserChangeForm`／`UserCreationForm`／`AdminPasswordChangeForm`，避免改密碼頁跑版。
+
+**畫面怎麼變**
+- `/admin/` 從經典藍灰變成現代側欄後台，重點色為暖金；商品／訂單／會員管理功能完全不變。
+
+**避坑紅線**
+- `'unfold'` 不在最前 → 樣式不生效。
+- 只換外觀：不改 model、不產生新 migration。
+- 不裝 `django-jet`／`django-suit`／`django-grappelli`，不在 Next.js 重寫後台。
+
+#### 第二步：舊檔大掃除（Commit ②，前後台都滿意才做）
+
+| 類別 | 可安全刪除／精簡 | 千萬要保留（別誤刪！） |
 | :--- | :--- | :--- |
-| **舊前端** | 舊 Vite 版 `frontend/`（可移除，或將 `frontend-next/` 更名為 `frontend/`） | 新完成的 Next.js 專案目錄 |
-| **舊套版檔** | `templates/`、`config/static/`（含 `.php` 與 jQuery 套版）、`dz.py`、`custom_context_processor.py` | `media/`（商品圖片！）與 Django `/admin/` 內建資源 |
-| **Django 設定** | `config/settings.py` 移除 `'widget_tweaks'` 與 `'custom_context_processor.dz_static'`；`config/urls.py` 移除舊 HTML 頁面路由，只留 `admin/`、`api/v1/` 與單次 `MEDIA_URL` | `django.contrib.admin` 與 `TEMPLATES` 的 `APP_DIRS: True`（Django Admin 後台仍需要它！） |
+| **舊前端** | 舊 Vite 版 `frontend/` | `frontend-next/` |
+| **舊套版檔** | `templates/`、`config/static/`（含 `.php`、jQuery、Bootstrap）、`dz.py`、`custom_context_processor.py`、`requirements.txt` 的 `django-widget-tweaks` | `media/`（商品圖片！）、`pages/models.py`＋`pages/migrations/`（電子報訂閱資料，後台仍要管） |
+| **Django 設定** | `settings.py`：移除 `'widget_tweaks'`、`'custom_context_processor.dz_static'`、`'products.context_processors.navbar_categories'`、`'carts.context_processors.cart_count'`（並可刪對應 `context_processors.py`）；刪 `templates/` 後把 `TEMPLATES[0]['DIRS']` 改為 `[]`；移除指向已刪資料夾的 `STATICFILES_DIRS`、`LOGIN_REDIRECT_URL = 'pages:index'`（改 `'/admin/'` 或刪除）；清理 `CORS_ALLOWED_ORIGINS`／`CSRF_TRUSTED_ORIGINS` 裡的舊 Vite `5173`／`5174` 埠號；`urls.py`：移除舊 HTML 路由（`pages`、`products`、`accounts`、`carts`、`orders` 的 `include` 與 `subscribe/`），只留 `admin/`、`api/v1/` 與單次 `MEDIA_URL`；確認無引用後再刪各 App 舊 HTML `views.py`／`urls.py` | `django.contrib.admin`、`unfold`、`TEMPLATES` 的 `APP_DIRS: True`（後台需要）、各 App `api_views.py` 與 `config/api_urls.py` |
+| **文件** | 更新 `README.md` 啟動說明 | `docs/` 兩份計劃文件 |
 
-### 全站總測試（Final Verification — 全部通過才算專案完結）
-1. **前端型別、語法與正式打包測試**：
-   ```bash
-   cd frontend-next && npm run lint && npm run build
-   ```
-   - 必須 `0 errors`，確保所有 TypeScript 型別、App Router 頁面與 `next-intl` 字典鍵值完整無誤。
-2. **後端全套自動化單元測試**：
-   ```bash
-   .venv/bin/python manage.py check
-   .venv/bin/python manage.py test
-   ```
-   - 確保移除舊 `templates/`、`dz.py` 與舊網頁路由後，Django 啟動檢查與所有既有測試 100% 全綠，且 `http://127.0.0.1:8000/admin/` 可正常登入操作。
-3. **雙語升級與購物閉環真人驗收條件**：
-   - 在任意頁面（首頁、商品詳情、購物車、結帳頁）點擊 `繁 / EN` 切換語言，介面按鈕、導覽列、表單標題與錯誤提示立即切換為對應語言，且**購物車內容與登入狀態不丟失**。
-   - 在英文與繁中模式下各跑通一次：搜尋篩選商品 → 選色選尺寸加車 → 測試 `0002` 拒付提示（顯示對應語系錯誤）→ 正常卡號結帳成功 → `/orders` 與 `/dashboard` 數字正確更新。
+- 刪舊 `subscribe/` 後前台無電子報表單（後台保留 `NewsletterSubscriber` 管歷史名單）；另檢查 `config/staff_urls.py`、`config/staff_views.py` 與各 App `staff_views.py`（若不留舊 Vite 員工 API 且無測試引用，可一併清理）。
+- 刪前先搜尋：`dz`、`custom_context_processor`、舊 `views` 有沒有被 `api_views.py`／`config/api_urls.py` 引用，有就先處理再刪。
+- 後端測試目前全走 `api-*` 路由，不依賴舊模板；刪完若有紅燈，先查是不是誤刪 API 依賴。
 
-### Git Commit 檢查點（務必拆成兩筆獨立 Commit）
-1. 雙語升級完成：`git commit -m "feat(i18n): add zh-HK and en bilingual support with next-intl"`
-2. 舊檔清理與總驗收完成：`git commit -m "chore(cleanup): remove legacy django templates and old vite frontend"`
-3. 推送分支至 GitHub 並發起 Pull Request 合併回 `main`。
+#### 全站總測試（Final Verification — 全綠才算完結）
+```bash
+cd frontend-next && npm run lint && npm run build
+cd .. && .venv/bin/python manage.py check
+.venv/bin/python manage.py test
+```
+- 前端 `0 errors`；Django `check` 無警告、`test` 100% 通過。
+
+**真人點擊驗收**
+1. `127.0.0.1:8000/admin/` 登入 → 暖金新後台；商品、訂單、會員、電子報都能打開、編輯、儲存。
+2. 後台改一筆商品價格 → 前台 `/products/[slug]` 重整看到新價格。
+3. 前台中英各跑一次：首頁輪播 → 篩選 → 加車 → `0002` 拒付 → 成功下單 → `/orders`、`/dashboard` 更新。
+4. 刪檔後重啟 Django：商品圖片（`/media/`）正常、`/admin/` 樣式完整。
+5. `git status` 確認 `frontend-next/`、`media/` 完好無損。
+
+**Git Commit 檢查點（務必拆兩筆）**
+1. 後台美化：`git commit -m "feat(admin): modern admin with django-unfold"`
+2. 舊檔清理與總驗收：`git commit -m "chore(cleanup): remove legacy django templates and old vite frontend"`
+3. 推送分支至 GitHub 並發 Pull Request 合併回 `main`。
