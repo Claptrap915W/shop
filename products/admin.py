@@ -1,11 +1,12 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, TabularInline
 from .models import Category, Product, Color, ProductImage, ProductVariant
 
 # ------------------------------------------------------------------
 # 1. Inlines (內嵌管理器) - 技術亮點：實現一站式編輯
 # ------------------------------------------------------------------
 
-class ProductImageInline(admin.TabularInline):
+class ProductImageInline(TabularInline):
     """商品圖片內嵌：在商品頁直接上傳圖片並指定顏色"""
     model = ProductImage
     extra = 1
@@ -14,7 +15,7 @@ class ProductImageInline(admin.TabularInline):
     # 限制可編輯欄位，讓介面更乾淨
     fields = ('image', 'color', 'alt_text', 'display_order')
 
-class ProductVariantInline(admin.TabularInline):
+class ProductVariantInline(TabularInline):
     """商品頁直接管理 SKU (顏色+尺寸+庫存)"""
     model = ProductVariant
     extra = 1
@@ -23,7 +24,7 @@ class ProductVariantInline(admin.TabularInline):
     readonly_fields = ('sku',) 
 
 @admin.register(Color)
-class Color(admin.ModelAdmin):
+class ColorAdmin(ModelAdmin):
     list_display = ('name', 'slug', 'hex_code')
     search_fields = ('name','hex_code',)
     prepopulated_fields = {'slug': ('name',)}
@@ -32,7 +33,7 @@ class Color(admin.ModelAdmin):
 # 2. Category Admin
 # ------------------------------------------------------------------
 @admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
+class CategoryAdmin(ModelAdmin):
     list_display = ('name', 'slug', 'parent', 'is_active', 'product_count')
     list_filter = ('parent',)
     search_fields = ('name',)
@@ -50,7 +51,7 @@ class CategoryAdmin(admin.ModelAdmin):
 # 3. Product Admin 
 # ------------------------------------------------------------------
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(ModelAdmin):
     list_display = ('name', 'category', 'base_price', 'is_active', 'created_at', 'updated_at', )
     list_filter = ('category', 'created_at')
     list_editable = 'is_active',

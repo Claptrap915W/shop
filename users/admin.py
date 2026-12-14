@@ -1,9 +1,12 @@
 from django.contrib import admin
-from django.contrib.auth.admin import UserAdmin
-from django.contrib.auth.models import User
+from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
+from django.contrib.auth.models import Group, User
+from unfold.admin import ModelAdmin, StackedInline
+from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationForm
 from .models import UserProfile
 
-class UserProfileInline(admin.StackedInline):
+class UserProfileInline(StackedInline):
     model = UserProfile
     can_delete = False
     verbose_name = 'MemberInfo'
@@ -22,7 +25,10 @@ class UserProfileInline(admin.StackedInline):
         return obj.vip_level_display #呼叫 Model 裡的 @property 取得計算後的等級。
     vip_level_display.short_description = 'Current VIP Level' #設定這個欄位在後台顯示的標籤名稱。
 
-class CustomUserAdmin(UserAdmin):
+class CustomUserAdmin(BaseUserAdmin, ModelAdmin):
+    form = UserChangeForm
+    add_form = UserCreationForm
+    change_password_form = AdminPasswordChangeForm
     inlines = (UserProfileInline,)
     
     # 4. 在列表頁也顯示 VIP 等級和積分
@@ -36,6 +42,12 @@ class CustomUserAdmin(UserAdmin):
         return obj.profile.points
     get_points.short_description = 'Points'
 
-# 重新註冊 User
+# 重新註冊 User 與 Group
 admin.site.unregister(User)
+admin.site.unregister(Group)
 admin.site.register(User, CustomUserAdmin)
+
+
+@admin.register(Group)
+class GroupAdmin(BaseGroupAdmin, ModelAdmin):
+    pass

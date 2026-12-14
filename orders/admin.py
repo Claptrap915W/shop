@@ -1,8 +1,9 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin, StackedInline, TabularInline
 from .models import Order, OrderItem, Payment
 
 
-class OrderItemInline(admin.TabularInline):
+class OrderItemInline(TabularInline):
     """訂單明細內嵌顯示，供 Admin 在同一頁管理品項。"""
     model = OrderItem
     extra = 0
@@ -13,7 +14,7 @@ class OrderItemInline(admin.TabularInline):
     can_delete = False
 
 
-class PaymentInline(admin.StackedInline):
+class PaymentInline(StackedInline):
     """付款紀錄內嵌顯示，與 Order 一對一。"""
     model = Payment
     extra = 0
@@ -22,7 +23,7 @@ class PaymentInline(admin.StackedInline):
 
 
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
+class OrderAdmin(ModelAdmin):
     list_display = ('order_no', 'user', 'total', 'status', 'created_at')
     list_filter = ('status', 'created_at')
     search_fields = ('order_no', 'full_name', 'email', 'phone')
@@ -37,7 +38,7 @@ class OrderAdmin(admin.ModelAdmin):
 
 
 @admin.register(Payment)
-class PaymentAdmin(admin.ModelAdmin):
+class PaymentAdmin(ModelAdmin):
     list_display = ('transaction_id', 'order', 'method', 'status', 'amount', 'card_last_four', 'paid_at')
     list_filter = ('status', 'method', 'paid_at')
     search_fields = ('transaction_id', 'order__order_no', 'card_last_four')

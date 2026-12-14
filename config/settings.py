@@ -59,7 +59,7 @@ THIRD_PARTY_APPS = [
     'corsheaders',
 ]
 
-INSTALLED_APPS = DJANGO_APPS + APPLICATION_APPS + THIRD_PARTY_APPS
+INSTALLED_APPS = ['unfold'] + DJANGO_APPS + APPLICATION_APPS + THIRD_PARTY_APPS
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -187,3 +187,23 @@ CSRF_TRUSTED_ORIGINS = [
     'http://localhost:3000',
     'http://127.0.0.1:3000',
 ]
+
+UNFOLD = {
+    "SITE_TITLE": "NOVA Shop",
+    "SITE_HEADER": "NOVA Shop",
+    "COLORS": {
+        "primary": {
+            "50": "oklch(98.2% .018 92)",
+            "100": "oklch(95.2% .042 91.5)",
+            "200": "oklch(90% .078 91)",
+            "300": "oklch(84% .112 90.5)",
+            "400": "oklch(78.2% .132 90)",
+            "500": "oklch(72.8% .138 89.726)",
+            "600": "oklch(63.5% .128 87.5)",
+            "700": "oklch(54% .108 85)",
+            "800": "oklch(45.5% .094 83)",
+            "900": "oklch(38% .076 81.5)",
+            "950": "oklch(27.5% .056 80)",
+        },
+    },
+}
